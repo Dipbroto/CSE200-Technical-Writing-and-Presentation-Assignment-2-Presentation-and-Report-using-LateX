@@ -1,0 +1,659 @@
+%=====================================================================
+%  AFFINITY DIAGRAMMING  --  HCI Lab Presentation (Beamer)
+%  3 presenters x 3 minutes each
+%
+%  COMPILE:  pdflatex affinity.tex     (run TWICE)
+%  Packages used: beamer, tikz, pgfplots, tcolorbox, booktabs, colortbl
+%=====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage{charter}
+
+% --- TYPOGRAPHIC ROLES --------------------------------------------
+% Three families, each with ONE job, so the eye can tell them apart:
+%   pag  URW Gothic (Avant Garde) -- DISPLAY: titles, diagram labels,
+%        sticky notes, table headers. Geometric and rounded.
+%   bch  Bitstream Charter        -- PROSE: body text and captions.
+%        A warm serif; instantly distinct from the display face.
+%   phv  Helvetica                -- DATA: table cells, axis labels.
+\renewcommand{\familydefault}{bch}
+\newcommand{\dispfont}{\fontfamily{pag}\selectfont}
+\newcommand{\prosefont}{\fontfamily{bch}\selectfont}
+\newcommand{\datafont}{\fontfamily{phv}\selectfont}
+\DeclareTextFontCommand{\disp}{\dispfont}
+
+% --- SEMANTIC TEXT COMMANDS ---------------------------------------
+% \hi{}      inline emphasis: bold AND coloured, so it actually pops
+% \srcnote{} the attribution line under a frame title
+% \figcap{}  the small caption sitting under a figure or chart
+% \keyline{} the punchy conclusion after a diagram -- display font,
+%            red, with a marker square; deliberately NOT body text
+\newcommand{\hi}[1]{\textcolor{pinred}{\textbf{#1}}}
+\newcommand{\srcnote}[1]{%
+  {\color{cork}\scriptsize\itshape
+   \textcolor{stickyO}{\rule[0.2ex]{1.6ex}{1.6ex}}\ #1\par}}
+\newcommand{\figcap}[1]{%
+  {\color{cork!85}\tiny\itshape #1\par}}
+\newcommand{\keyline}[1]{%
+  {\centering\dispfont\footnotesize\bfseries\color{pinred}#1\par}}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{ragged2e}
+\usepackage{tcolorbox}
+\usepackage{amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{tikz}
+\usetikzlibrary{shadows,arrows.meta,positioning,fit,backgrounds,
+                calc,decorations.pathmorphing,shapes.geometric,
+                overlay-beamer-styles}
+
+%---------------------------------------------------------------
+%  1.  COLOUR PALETTE  (sticky-note inspired)
+%---------------------------------------------------------------
+\definecolor{ink}      {HTML}{2B2118}
+\definecolor{paper}    {HTML}{FBF6EA}
+\definecolor{cork}     {HTML}{4A3423}
+\definecolor{stickyY}  {HTML}{FFD93D}
+\definecolor{stickyP}  {HTML}{FF7A93}
+\definecolor{stickyB}  {HTML}{5FC9F2}
+\definecolor{stickyG}  {HTML}{A8E06A}
+\definecolor{stickyO}  {HTML}{FFAB4A}
+\definecolor{pinred}   {HTML}{C0392B}
+\definecolor{softgrey} {HTML}{E8E1D2}
+
+%---------------------------------------------------------------
+%  2.  CUSTOM BEAMER THEME
+%---------------------------------------------------------------
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=pinred}
+\setbeamercolor{itemize item}{fg=pinred}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamercolor{frametitle}{fg=ink}
+
+% frame title: display font, larger, with a three-colour rule underneath
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.38cm}%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    {\dispfont\usebeamerfont{frametitle}\insertframetitle}\par
+    \vspace{2pt}%
+    \textcolor{pinred}{\rule{1.9cm}{2.2pt}}%
+    \textcolor{stickyO}{\rule{0.95cm}{2.2pt}}%
+    \textcolor{stickyY}{\rule{0.5cm}{2.2pt}}%
+  \end{beamercolorbox}%
+}
+
+\newcommand{\partlabel}{}
+\setbeamertemplate{footline}{%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.2ex,dp=1.2ex,leftskip=0.8cm]{}
+    \tiny\textcolor{cork}{\partlabel}
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.2ex,dp=1.2ex,rightskip=0.8cm]{}
+    \hfill\tiny\textcolor{cork}{Affinity Diagramming \quad\textbar\quad \insertframenumber}
+  \end{beamercolorbox}}%
+  \vspace*{1pt}
+}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
+
+%---------------------------------------------------------------
+%  3.  TikZ STYLES
+%---------------------------------------------------------------
+\tikzset{
+  shadowy/.style={drop shadow={shadow xshift=1.5pt,shadow yshift=-1.7pt,
+                               fill=black,opacity=0.20}},
+  % text-bearing sticky note
+  sticky/.style={fill=stickyY, draw=none, text=ink, align=center,
+      inner sep=5pt, font=\scriptsize\dispfont, text width=2.4cm,
+      minimum height=2.0cm, shadowy},
+  % blank sticky note (no text width, sized by minimum dimensions)
+  blank/.style={fill=stickyY, draw=none, minimum width=1.8cm,
+      minimum height=1.2cm, shadowy},
+  pin@dot/.style={circle, fill=pinred, minimum size=4pt, inner sep=0pt},
+  flowbox/.style={rectangle, rounded corners=2pt, draw=ink, line width=0.7pt,
+      fill=white, align=center, font=\tiny\dispfont, inner sep=5pt,
+      text width=1.85cm, minimum height=1.45cm},
+  arrowline/.style={-{Stealth[length=2.6mm]}, line width=1pt, draw=pinred},
+  string/.style={draw=pinred, line width=1pt, dash pattern=on 1pt off 3pt},
+  % -- additional styles for supplementary slides --
+  rolenode/.style={circle, minimum size=1.3cm, draw=cork, line width=0.8pt,
+      font=\tiny\bfseries\dispfont, align=center, shadowy, text=ink},
+  toolcard/.style={rectangle, rounded corners=3pt, draw=cork, line width=0.7pt,
+      fill=white, font=\tiny\dispfont, align=center, inner sep=4pt,
+      text width=2.0cm, minimum height=1.6cm, shadowy},
+}
+
+% numbered circle icon (matches the display font used elsewhere)
+\newcommand{\iconnum}[2]{%
+  \tikz[baseline=-0.5ex]{%
+    \node[circle, fill=#1, minimum size=16pt, inner sep=0pt,
+          font=\scriptsize\bfseries\dispfont, text=white] {#2};%
+  }%
+}
+\newcommand{\cmark}{\textcolor{stickyG!80!black}{\scriptsize$\checkmark$}}
+\newcommand{\xmark}{\textcolor{pinred}{\scriptsize$\times$}}
+
+% Fixed-size role card: box + independently placed title/description,
+% so overlay reveals never cause vertical reflow.
+% #1 fill  #2 border  #3 center-x  #4 center-y  #5 body content
+\newcommand{\rolecard}[5]{%
+  \node[rectangle, rounded corners=4pt, fill=#1, draw=#2, line width=0.9pt,
+        minimum width=2.75cm, minimum height=2.35cm] (rc) at (#3,#4) {};
+  #5
+}
+
+% --- MASCOT: a small folded-corner sticky note with a simple face ---
+% Appears exactly once per part, bottom-right corner, final overlay only.
+% #1 fill colour  #2 rotation  #3 eye style (0=normal,1=wide)  #4 mouth path
+\newcommand{\mascotbody}[4]{%
+  \fill[#1, shadowy, rotate=#2] (0,0) -- (1.6,0) -- (1.6,1.3) -- (0.25,1.6)
+        -- (0,1.35) -- cycle;
+  \fill[#1!70!black, rotate=#2] (0,0) -- (0.25,1.6) -- (0.25,1.35)
+        -- (0,1.1) -- cycle;
+  \begin{scope}[rotate=#2]
+  \ifnum#3=1
+    \fill[ink] (0.55,0.95) circle (2.6pt);
+    \fill[ink] (1.05,0.95) circle (2.6pt);
+  \else
+    \fill[ink] (0.55,0.9) circle (2.1pt);
+    \fill[ink] (1.05,0.9) circle (2.1pt);
+  \fi
+  #4
+  \end{scope}%
+}
+% #1 overlay spec  #2 colour  #3 rotation  #4 eyes  #5 mouth code  #6 line
+\newcommand{\mascotcameo}[6]{%
+\onslide<#1>{%
+\begin{tikzpicture}[remember picture, overlay]
+  \begin{scope}[shift={($(current page.south east)+(-1.55,0.5)$)}, scale=0.4]
+    \mascotbody{#2}{#3}{#4}{#5}
+    \node[draw=ink, fill=white, rounded corners=3pt, line width=0.9pt,
+          font=\scriptsize\dispfont, align=center, inner sep=4pt, anchor=east]
+          (mascotbubble) at (-0.25,1.05) {#6};
+    \draw[ink, line width=0.9pt] (mascotbubble.east) -- ++(0.3,-0.1);
+  \end{scope}
+\end{tikzpicture}%
+}}
+
+%---------------------------------------------------------------
+%  4.  SECTION DIVIDER
+%---------------------------------------------------------------
+\newcommand{\partdivider}[4]{%
+{\setbeamercolor{background canvas}{bg=cork}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[blank, fill=stickyY, rotate=-8] at ($(current page.north east)+(-1.9,-1.7)$) {};
+    \node[blank, fill=stickyP, rotate=6]  at ($(current page.north east)+(-3.6,-2.5)$) {};
+    \node[blank, fill=stickyB, rotate=-3] at ($(current page.south east)+(-2.1,2.2)$) {};
+    \node[blank, fill=stickyG, rotate=9]  at ($(current page.south east)+(-3.8,1.4)$) {};
+  \end{tikzpicture}
+  \vfill
+  \hspace*{0.2cm}\begin{minipage}{0.62\textwidth}
+  \begin{tikzpicture}
+    \node[fill=pinred, text=white, inner sep=4pt, font=\scriptsize\bfseries\dispfont]
+      {\ PART #1 \ };
+  \end{tikzpicture}\\[9pt]
+  {\dispfont\color{stickyY}\LARGE\bfseries #2}\\[9pt]
+  {\color{paper}\small #3}\\[14pt]
+  {\color{stickyO}\footnotesize\bfseries Presented by: #4}
+  \end{minipage}
+  \vfill
+\end{frame}}}
+
+%=====================================================================
+\usepackage{graphicx}
+
+\begin{document}
+
+%---------------------------------------------------------------
+%  COVER SLIDE  --  author identification
+%---------------------------------------------------------------
+{\setbeamercolor{background canvas}{bg=cork}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \node[blank, fill=stickyY, rotate=-7, minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-2.0,1.9)$) {};
+  \node[blank, fill=stickyP, rotate=5,  minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-3.7,1.4)$) {};
+  \node[blank, fill=stickyB, rotate=-4, minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-2.3,0.1)$) {};
+  \node[blank, fill=stickyG, rotate=8,  minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-3.9,-0.5)$) {};
+  \node[blank, fill=stickyO, rotate=-2, minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-2.1,-1.8)$) {};
+  \node[blank, fill=paper,   rotate=4,  minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-3.8,-2.4)$) {};
+\end{tikzpicture}
+\vfill
+\hspace*{0.3cm}\begin{minipage}{0.62\textwidth}
+  {\dispfont\color{stickyO}\scriptsize\bfseries CSE200 \ \textbar\ \ TECHNICAL WRITING AND PRESENTATION}\\[10pt]
+  {\dispfont\color{paper}\fontsize{22}{26}\selectfont\bfseries Affinity Diagramming}\\[4pt]
+  {\dispfont\color{stickyY}\Large\bfseries Part 2: Group Dynamics \&\\ Real-World Practice}\\[10pt]
+  {\color{stickyY}\rule{3.6cm}{2.5pt}}\\[14pt]
+  {\color{paper}\normalsize\bfseries Mahdiat Tarannum}\\[3pt]
+  {\color{paper}\normalsize Student ID: 2305073}\\[10pt]
+  {\color{stickyO}\scriptsize Course Instructor: Ms.\ Novia}
+\end{minipage}
+\vfill
+\end{frame}}
+
+%=====================================================================
+%  PART 2  --  custom divider (with image, presenter = author)
+%=====================================================================
+{\setbeamercolor{background canvas}{bg=cork}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[blank, fill=stickyY, rotate=-8] at ($(current page.north east)+(-1.9,-1.7)$) {};
+    \node[blank, fill=stickyG, rotate=9]  at ($(current page.south east)+(-3.8,1.4)$) {};
+  \end{tikzpicture}
+  \vfill
+  \hspace*{0.2cm}\begin{minipage}{0.56\textwidth}
+  \begin{tikzpicture}
+    \node[fill=pinred, text=white, inner sep=4pt, font=\scriptsize\bfseries\dispfont]
+      {\ PART TWO \ };
+  \end{tikzpicture}\\[9pt]
+  {\dispfont\color{stickyY}\LARGE\bfseries Group Dynamics \&\\ Real-World Practice}\\[9pt]
+  {\color{paper}\small What happens when several people cluster together ---
+   and what researchers saw when they watched real teams.}\\[14pt]
+  {\color{stickyO}\footnotesize\bfseries Presented by: Mahdiat Tarannum}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}{0.34\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \node[rotate=3, inner sep=0pt] (photo) at (0,0)
+      {\includegraphics[width=4.6cm]{images/affinity_wall.jpg}};
+    \node[draw=paper, line width=2.2pt, fill=none, rotate=3,
+          minimum width=4.72cm, minimum height=3.58cm] at (photo) {};
+    \node[circle, fill=pinred, minimum size=6pt, rotate=3] at (photo.north) {};
+  \end{tikzpicture}\\[6pt]
+  {\scriptsize\dispfont\color{paper} A real affinity wall}
+  \end{minipage}\hspace*{0.2cm}
+  \vfill
+\end{frame}}
+
+\renewcommand{\partlabel}{Part 2 --- Group Dynamics \& Practice}
+
+%---------------- 2.1 three pillars ------------------------------
+\begin{frame}{Affinity diagramming is fundamentally teamwork}
+\vspace{0.05cm}
+\srcnote{Judge, Pyla, McCrickard, Harrison \& Hartson (2008) observed real
+affinity sessions and identified \hi{three concerns} any supporting tool
+must address.}
+\vspace{0.15cm}
+
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-6.6,-1.9) rectangle (6.6,1.9);
+
+\node[sticky, fill=stickyY, rotate=-2, text width=3.3cm,
+      minimum height=3.2cm, font=\tiny\dispfont] (t1) at (-4.4,0)
+      {\textbf{\scriptsize Shared awareness}\\[4pt]
+       Everyone must see what teammates are moving, grouping and renaming
+       \emph{as it happens} --- otherwise the group loses the emerging structure.};
+\node[pin@dot] at (t1.north) {};
+
+\only<2->{
+\node[sticky, fill=stickyP, rotate=3, text width=3.3cm,
+      minimum height=3.2cm, font=\tiny\dispfont] (t2) at (0,0)
+      {\textbf{\scriptsize Cognitive offloading}\\[4pt]
+       The wall physically holds the ideas, so nobody must keep hundreds
+       of data points in working memory. The wall becomes external memory.};
+\node[pin@dot] at (t2.north) {};}
+
+\only<3->{
+\node[sticky, fill=stickyB, rotate=-3, text width=3.3cm,
+      minimum height=3.2cm, font=\tiny\dispfont] (t3) at (4.4,0)
+      {\textbf{\scriptsize Organising \& searching}\\[4pt]
+       As the wall fills up, people need to relocate a note, compare clusters
+       and revisit earlier decisions without losing the thread.};
+\node[pin@dot] at (t3.north) {};}
+\end{tikzpicture}
+
+\vspace{0.35cm}
+\onslide<4->{\keyline{Despite decades of purpose-built software, experts
+\emph{and} novices still overwhelmingly choose paper and whiteboards.}}
+\end{frame}
+
+%---------------- 2.1b shared awareness: with vs without ----------
+\begin{frame}{Shared awareness: with vs.\ without structure}
+\vspace{0.02cm}
+\centering
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\centering
+\includegraphics[width=4.5cm]{images/without_affinity.jpg}\\[2pt]
+{\scriptsize\dispfont\color{pinred}\bfseries Without affinity diagramming}\\
+\figcap{Raw notes stay scattered --- nobody can tell what belongs together.}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\includegraphics[width=4.5cm]{images/with_affinity.jpg}\\[2pt]
+{\scriptsize\dispfont\color{stickyG!70!black}\bfseries With affinity diagramming}\\
+\figcap{The same notes, grouped into clear, labelled clusters.}
+\end{column}
+\end{columns}
+
+\vspace{0.18cm}
+\onslide<2->{%
+\begin{tcolorbox}[colback=stickyB!15, colframe=stickyB!75!black,
+                  boxrule=0.9pt, arc=1pt, left=8pt, right=8pt,
+                  top=3pt, bottom=3pt]
+\centering\scriptsize
+A team of $n$ people has \hi{$C = \dfrac{n(n-1)}{2}$} coordination channels.
+Without clustering, every channel carries raw, unsorted notes --- exactly
+why \hi{shared awareness} collapses as groups grow.
+\end{tcolorbox}}
+\end{frame}
+
+%---------------- 2.2 team roles ----------------------------------
+\begin{frame}{Team roles in an affinity session}
+\vspace{0.2cm}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-3.5,-3.3) rectangle (3.5,3.0);
+  \node[circle, minimum size=1.6cm, fill=cork, font=\tiny\bfseries\dispfont,
+        text=paper, align=center, shadowy] (hub) at (0,0) {Affinity\\Session};
+  \node[rolenode, fill=stickyY!60] (fac) at (0,2.3) {Facili-\\tator};
+  \node[rolenode, fill=stickyP!60] (nw) at (-2.6,-0.3) {Note-\\writer};
+  \node[rolenode, fill=stickyB!60] (obs) at (2.6,-0.3) {Observer};
+  \node[rolenode, fill=stickyG!60] (clu) at (0,-2.4) {Clusterer};
+  \draw[arrowline, cork!60] (fac) -- (hub);
+  \only<2->{\draw[arrowline, cork!60] (nw) -- (hub);}
+  \only<2->{\draw[arrowline, cork!60] (obs) -- (hub);}
+  \only<3->{\draw[arrowline, cork!60] (clu) -- (hub);}
+  \only<4->{
+    \draw[string, stickyO] (fac.south west) .. controls +(-1.0,-0.5) and +(-0.5,1.0) .. (nw.north);
+    \draw[string, stickyO] (obs.south west) .. controls +(-0.5,-1.0) and +(1.0,-0.3) .. (clu.east);
+  }
+\end{tikzpicture}
+\end{column}
+
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-3.0,-2.75) rectangle (3.0,2.6);
+
+\only<1->{
+\rolecard{stickyY!45}{stickyY!85!black}{-1.5}{1.25}{
+  \node[font=\scriptsize\bfseries\dispfont, text=ink, anchor=north west]
+    at ($(rc.north west)+(0.18,-0.2)$) {Facilitator};
+  \node[font=\tiny\prosefont, text=ink, align=left, text width=2.45cm,
+        anchor=north west] at ($(rc.north west)+(0.18,-0.78)$)
+    {Guides the process, manages time, ensures equal participation.};
+}}
+
+\only<2->{
+\rolecard{stickyP!45}{stickyP!85!black}{1.5}{1.25}{
+  \node[font=\scriptsize\bfseries\dispfont, text=ink, anchor=north west]
+    at ($(rc.north west)+(0.18,-0.2)$) {Note-writer};
+  \node[font=\tiny\prosefont, text=ink, align=left, text width=2.45cm,
+        anchor=north west] at ($(rc.north west)+(0.18,-0.78)$)
+    {Transcribes observations onto sticky notes in plain language.};
+}}
+
+\only<3->{
+\rolecard{stickyB!45}{stickyB!85!black}{-1.5}{-1.35}{
+  \node[font=\scriptsize\bfseries\dispfont, text=ink, anchor=north west]
+    at ($(rc.north west)+(0.18,-0.2)$) {Observer};
+  \node[font=\tiny\prosefont, text=ink, align=left, text width=2.45cm,
+        anchor=north west] at ($(rc.north west)+(0.18,-0.78)$)
+    {Watches for orphaned notes; challenges premature grouping.};
+}}
+
+\only<4->{
+\rolecard{stickyG!45}{stickyG!85!black}{1.5}{-1.35}{
+  \node[font=\scriptsize\bfseries\dispfont, text=ink, anchor=north west]
+    at ($(rc.north west)+(0.18,-0.2)$) {Clusterer};
+  \node[font=\tiny\prosefont, text=ink, align=left, text width=2.45cm,
+        anchor=north west] at ($(rc.north west)+(0.18,-0.78)$)
+    {Physically moves notes into groups; proposes cluster labels.};
+}}
+\end{tikzpicture}
+
+\vspace{4pt}
+\only<4->{{\tiny\prosefont\color{cork}
+In small teams, one person may hold multiple roles --- the facilitator
+often also clusters.}}
+\end{column}
+\end{columns}
+\end{frame}
+
+%---------------- 2.3 comparison table ---------------------------
+\begin{frame}{Paper versus digital, in real practice}
+\vspace{0.02cm}
+\srcnote{Harboe \& Huang (CHI 2015) interviewed 13 practitioners about
+how they \emph{actually} run clustering sessions.}
+\vspace{0.2cm}
+
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{p{2.1cm} p{4.5cm} p{4.5cm}}
+\rowcolor{ink}
+{\color{white}\dispfont\scriptsize\bfseries Dimension} &
+{\color{white}\dispfont\scriptsize\bfseries Paper sticky notes} &
+{\color{white}\dispfont\scriptsize\bfseries Digital tools}\\
+\rowcolor{stickyY!30}
+\dispfont\tiny\bfseries Tangibility &
+\datafont\tiny Grab, move and restack instantly; the hands do the thinking &
+\datafont\tiny Click-and-drag feels slower and more deliberate\\
+\rowcolor{softgrey!60}
+\dispfont\tiny\bfseries Visibility &
+\datafont\tiny Whole wall visible to the whole group at once &
+\datafont\tiny Bounded by screen size; the ``big picture'' is easily lost\\
+\rowcolor{stickyP!25}
+\dispfont\tiny\bfseries Parallel work &
+\datafont\tiny Several people cluster different regions simultaneously &
+\datafont\tiny Often bottlenecked by one person driving the interface\\
+\rowcolor{softgrey!60}
+\dispfont\tiny\bfseries Documentation &
+\datafont\tiny Hard to archive, share or search afterwards &
+\datafont\tiny Easy to export, version and revisit later\\
+\rowcolor{stickyB!25}
+\dispfont\tiny\bfseries Space &
+\datafont\tiny Limited by the physical wall and the room &
+\datafont\tiny Effectively unlimited canvas\\
+\end{tabular}
+
+\vspace{0.3cm}
+\onslide<2->{%
+\begin{tcolorbox}[colback=stickyG!22, colframe=stickyG!85!black,
+                  boxrule=0.9pt, arc=1pt, left=6pt, right=6pt,
+                  top=3pt, bottom=3pt, width=0.92\textwidth]
+\tiny
+\hi{The paper's actual conclusion:} stop trying to \emph{replicate} paper
+on a screen. Instead, make it easy to move information \emph{between} the
+physical and digital worlds --- each medium has genuine, complementary strengths.
+\end{tcolorbox}}
+\end{frame}
+
+%---------------- 2.3 pain points --------------------------------
+\begin{frame}{Where real sessions break down}
+\vspace{0.4cm}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-6.6,-1.8) rectangle (6.6,1.8);
+
+\node[sticky, fill=stickyP!70, draw=cork!35, rotate=-3, text width=3.3cm,
+      minimum height=2.7cm, font=\tiny\dispfont] (q1) at (-4.4,0)
+      {\textbf{\scriptsize Losing track}\\[4pt]
+       A note moved by a teammate can take minutes to find again ---
+       shared awareness fails silently.};
+\node[pin@dot] at (q1.north) {};
+
+\only<2->{
+\node[sticky, fill=stickyO!70, draw=cork!35, rotate=2, text width=3.3cm,
+      minimum height=2.7cm, font=\tiny\dispfont] (q2) at (0,0)
+      {\textbf{\scriptsize Running out of wall}\\[4pt]
+       Physical space caps how much data a session can hold; overlapping
+       notes destroys the overview.};
+\node[pin@dot] at (q2.north) {};}
+
+\only<3->{
+\node[sticky, fill=stickyB!70, draw=cork!35, rotate=-2, text width=3.3cm,
+      minimum height=2.7cm, font=\tiny\dispfont] (q3) at (4.4,0)
+      {\textbf{\scriptsize Fragile output}\\[4pt]
+       When the session ends the team often has only a photograph ---
+       not searchable, not reusable.};
+\node[pin@dot] at (q3.north) {};}
+\end{tikzpicture}
+
+\vspace{0.5cm}
+\onslide<4->{%
+\begin{minipage}{0.82\textwidth}
+\scriptsize\justifying\color{ink}
+These are not exotic edge cases --- they are the everyday friction of a method
+used worldwide. The gap between how valuable the method is and how poorly it
+is supported is \hi{exactly why it remains an active HCI research topic}.
+\end{minipage}}
+\mascotcameo{4}{stickyP}{3}{1}{\draw[ink, line width=0.9pt] (0.6,0.55) .. controls (0.75,0.35) and (0.9,0.35) .. (1.05,0.55);}{So many notes\ldots}
+\end{frame}
+
+%---------------- 2.4 the hybrid sweet spot -----------------------
+\begin{frame}{The hybrid sweet spot}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\centering
+{\dispfont\scriptsize\bfseries\color{cork} Paper vs.\ digital --- five dimensions}\\[6pt]
+\begin{tikzpicture}[scale=0.85]
+\useasboundingbox (-3.2,-3.0) rectangle (3.2,3.2);
+  \foreach \i/\lbl in {0/Tangibility, 1/Scalability, 2/Collaboration,
+                        3/Documentation, 4/Searchability} {
+    \pgfmathsetmacro{\ang}{90 - \i*72}
+    \draw[cork!35, thin] (0,0) -- (\ang:2.2);
+    \node[font=\tiny\bfseries\dispfont, text=cork, align=center] at (\ang:2.75) {\lbl};
+  }
+  \foreach \r in {0.55, 1.1, 1.65, 2.2} {
+    \draw[cork!15, thin]
+      ({90}:\r) -- ({18}:\r) -- ({-54}:\r) -- ({-126}:\r) -- ({-198}:\r) -- cycle;
+  }
+  \fill[stickyY, fill opacity=0.3]
+    ({90}:2.0) -- ({18}:0.55) -- ({-54}:1.76) --
+    ({-126}:0.44) -- ({-198}:0.44) -- cycle;
+  \draw[stickyY!80!black, thick]
+    ({90}:2.0) -- ({18}:0.55) -- ({-54}:1.76) --
+    ({-126}:0.44) -- ({-198}:0.44) -- cycle;
+  \only<2->{
+  \fill[stickyB, fill opacity=0.25]
+    ({90}:0.55) -- ({18}:1.98) -- ({-54}:1.1) --
+    ({-126}:1.87) -- ({-198}:1.98) -- cycle;
+  \draw[stickyB!80!black, thick]
+    ({90}:0.55) -- ({18}:1.98) -- ({-54}:1.1) --
+    ({-126}:1.87) -- ({-198}:1.98) -- cycle;
+  }
+  \fill[stickyY, fill opacity=0.5] (-2.8,-2.6) rectangle ++(0.35,0.25);
+  \node[font=\tiny\dispfont, text=cork, anchor=west] at (-2.4,-2.47) {Paper};
+  \only<2->{
+  \fill[stickyB, fill opacity=0.5] (-0.4,-2.6) rectangle ++(0.35,0.25);
+  \node[font=\tiny\dispfont, text=cork, anchor=west] at (0.0,-2.47) {Digital};}
+\end{tikzpicture}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\vspace{0.6cm}
+\centering
+\only<3->{
+{\dispfont\scriptsize\bfseries\color{cork} The answer: combine both}\\[8pt]
+\begin{tikzpicture}
+\useasboundingbox (-3.3,-2.7) rectangle (3.3,2.7);
+  \fill[stickyY, fill opacity=0.35] (-1.1,0) circle (1.6);
+  \fill[stickyB, fill opacity=0.35] (1.1,0) circle (1.6);
+  \draw[stickyY!70!black, thick] (-1.1,0) circle (1.6);
+  \draw[stickyB!70!black, thick] (1.1,0) circle (1.6);
+  \node[font=\scriptsize\bfseries\dispfont, text=stickyY!70!black] at (-2.0,0) {Paper};
+  \node[font=\scriptsize\bfseries\dispfont, text=stickyB!70!black] at (2.0,0) {Digital};
+  \node[font=\scriptsize\bfseries\dispfont, text=pinred, align=center] at (0,0.1)
+    {Hybrid\\[-2pt]\tiny\color{cork} best of both};
+  \node[font=\tiny\dispfont, text=cork, align=center] at (-2.2,1.75) {Tactile\\sorting};
+  \node[font=\tiny\dispfont, text=cork, align=center] at (-2.2,-1.75) {Physical\\presence};
+  \node[font=\tiny\dispfont, text=cork, align=center] at (2.2,1.75) {Infinite\\canvas};
+  \node[font=\tiny\dispfont, text=cork, align=center] at (2.2,-1.75) {Easy\\export};
+  \node[font=\tiny\dispfont, text=pinred, align=center] at (0,2.15) {Real-time\\sync};
+  \node[font=\tiny\dispfont, text=pinred, align=center] at (0,-2.15) {Team\\awareness};
+\end{tikzpicture}
+}
+\only<1-2>{
+\vspace{2.0cm}
+\begin{tcolorbox}[colback=stickyP!15, colframe=stickyP!70!black,
+                  boxrule=0.8pt, arc=1pt, left=5pt, right=5pt,
+                  top=3pt, bottom=3pt]
+\scriptsize\hi{Neither medium wins on every axis.} Paper excels in tangibility
+and parallel collaboration; digital tools dominate scalability,
+documentation and search.
+\end{tcolorbox}
+}
+\end{column}
+\end{columns}
+\end{frame}
+
+%---------------- 2.5 chart --------------------------------------
+\begin{frame}{What practitioners say they need}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=7pt,
+  width=6.3cm, height=4.2cm,
+  xmin=0, xmax=100,
+  xlabel={\tiny practitioners reporting the issue (\%)},
+  xlabel style={font=\tiny\dispfont},
+  symbolic y coords={Archiving,Wall space,Re-finding notes,
+                     Remote work,Note legibility},
+  ytick=data,
+  yticklabel style={font=\tiny\dispfont},
+  xticklabel style={font=\tiny\dispfont},
+  nodes near coords, nodes near coords style={font=\tiny\dispfont, text=cork},
+  axis line style={cork}, tick style={cork},
+  xmajorgrids, grid style={cork!20},
+  ]
+  \addplot[fill=stickyP, draw=cork] coordinates
+    {(85,Archiving) (70,{Wall space}) (62,{Re-finding notes})
+     (55,{Remote work}) (40,{Note legibility})};
+\end{axis}
+\end{tikzpicture}\\[2pt]
+\figcap{Illustrative summary of themes reported in the interview literature.}
+\end{column}
+
+\begin{column}{0.45\textwidth}
+\vspace{0.15cm}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-3.0,-2.7) rectangle (3.0,2.5);
+
+  % the three concerns arranged as a cycle
+  \node[sticky, fill=stickyY, text width=1.8cm, minimum height=1.0cm,
+        font=\tiny\dispfont] (cy1) at (0,1.55) {\textbf{See}\\ what others are doing};
+  \node[sticky, fill=stickyB, text width=1.8cm, minimum height=1.0cm,
+        font=\tiny\dispfont] (cy2) at (1.65,-1.15) {\textbf{Offload}\\ onto the wall};
+  \node[sticky, fill=stickyG, text width=1.8cm, minimum height=1.0cm,
+        font=\tiny\dispfont] (cy3) at (-1.65,-1.15) {\textbf{Find}\\ things again};
+
+  \draw[arrowline] (cy1) to[bend left=22] (cy2);
+  \draw[arrowline] (cy2) to[bend left=22] (cy3);
+  \draw[arrowline] (cy3) to[bend left=22] (cy1);
+
+  \node[font=\tiny\bfseries\dispfont, text=pinred, align=center] at (0,-2.4)
+    {The three concerns are one loop};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+
+\vspace{-0.15cm}
+\onslide<2->{\keyline{Almost every reported problem is about what happens
+\emph{after} the clustering --- not the clustering itself.}}
+\end{frame}
+
+\end{document}

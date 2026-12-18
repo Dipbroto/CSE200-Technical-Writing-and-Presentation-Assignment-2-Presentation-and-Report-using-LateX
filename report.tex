@@ -1,0 +1,577 @@
+\documentclass[12pt,a4paper]{article}
+
+% ─── Packages ────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amsthm, amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage[table]{xcolor}
+
+\geometry{margin=1in}
+\onehalfspacing
+
+% ─── Theorem environments ────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ─── Header / Footer ────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Affinity Diagramming: A Technical Report}}
+\fancyhead[R]{\small\textit{B1-Group5}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ─── Title ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{Affinity Diagramming}\\[6pt]
+  \large A Technical Report on Collaborative Sensemaking\\
+  Through Bottom-Up Data Clustering%
+}
+\author{
+  Mahdiat Tarannum (2305073) \and
+  Anindya Nag Arghya (2305086) \and
+  Dipbroto Karmokar Dip (2305089)
+}
+\date{%
+  CSE200: Technical Writing and Presentation\\
+  Course Instructor: Ms.\ Novia\\[4pt]
+  \today
+}
+
+% ─── Document ────────────────────────────────────────────────────────
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+% ─── Abstract ────────────────────────────────────────────────────────
+\begin{abstract}
+Affinity diagramming is a bottom-up sensemaking method that transforms large volumes of unstructured qualitative data into actionable themes through silent, parallel clustering. In this report we present a comprehensive technical study of the method. We trace its sixty-year evolution from Jiro Kawakita's anthropological fieldwork to modern AI-assisted digital canvases. We formally define the five-step process and analyze its mathematical foundations: we prove that the number of possible groupings of $n$ notes is the $n$-th Bell number $B_n$, we show that vocal debate requires $\mathcal{O}(N^2)$ time while silent sorting achieves $\mathcal{O}(N)$, and we introduce the Jaccard similarity index as a metric for validating clustering agreement. We also examine the group dynamics of real-world sessions, compare physical and digital media, and discuss the emerging role of AI in collaborative clustering.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% =====================================================================
+%  SECTION 1: INTRODUCTION
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Software engineering teams frequently face a common challenge: making sense of large, unstructured collections of qualitative data. User interviews generate hundreds of observations, bug reports pile up in tracking systems, and brainstorming sessions produce dozens of ideas with no obvious structure. The question is not whether the data contains patterns, but how a team can discover those patterns together.
+
+Affinity diagramming is one of the oldest and most widely used answers to that question. We define the method as follows.
+
+\begin{definition}[Affinity Diagram]
+\label{def:affinity}
+An affinity diagram is a technique for organizing a large number of unstructured ideas, observations, or data points into groups based on their \emph{natural relationships}---their affinity for one another. The method converts raw qualitative material into visible themes that a whole team can reason about at once.
+\end{definition}
+
+The distinguishing property of affinity diagramming is that it is purely \textbf{bottom-up}: the structure is discovered from the data, not imposed from pre-made categories. This sets it apart from top-down methods such as mind mapping, where a central topic radiates outward, or thematic analysis, where a single coder iterates over data in isolation.
+
+In this report we present a comprehensive technical study of the method. Section~\ref{sec:history} traces its historical evolution. Section~\ref{sec:process} describes the five-step process in detail. Section~\ref{sec:math} provides a mathematical analysis of the combinatorial explosion that makes exhaustive comparison intractable, and proves that silent sorting reduces the time complexity of consensus from quadratic to linear. Section~\ref{sec:silence} explains the cognitive psychology behind the silence rule. Section~\ref{sec:dynamics} examines the group dynamics and social structure of real-world sessions. Section~\ref{sec:media} compares physical and digital media. Section~\ref{sec:applications} discusses downstream applications and the Jaccard similarity metric. Section~\ref{sec:future} explores the future of AI-assisted clustering. Section~\ref{sec:conclusion} concludes.
+
+% =====================================================================
+%  SECTION 2: HISTORICAL EVOLUTION
+% =====================================================================
+\section{Historical Evolution}
+\label{sec:history}
+
+The origins of affinity diagramming lie in the work of Jiro Kawakita, a Japanese cultural anthropologist who needed a systematic way to organize ethnographic field data collected during expeditions in the 1960s. He developed a method known as the \textbf{KJ Method} (named after his initials), in which hand-written paper cards were sorted on a table into natural groupings~\cite{kawakita1991}.
+
+Table~\ref{tab:timeline} summarizes the major milestones in the evolution of the method.
+
+\begin{table}[H]
+\centering
+\caption{Historical milestones in the evolution of affinity diagramming.}
+\label{tab:timeline}
+\vspace{0.2cm}
+\begin{tabular}{llp{7.5cm}}
+\toprule
+\textbf{Era} & \textbf{Medium} & \textbf{Development} \\
+\midrule
+1960s & Paper cards & Kawakita creates the KJ Method to organize anthropological field data in Japan. \\
+1990s & Sticky notes & Beyer and Holtzblatt adopt affinity diagramming as a core step in Contextual Design for software engineering~\cite{beyer1998}. \\
+2000s & Whiteboards & Agile teams adopt the method widely for sprint retrospectives and planning. \\
+2012+ & Cloud canvases & Tools such as Miro and MURAL enable remote teams to cluster together in real time. \\
+2021+ & Design-integrated tools & FigJam and similar tools add voting, widgets, and timers directly into design workflows. \\
+2025+ & AI-assisted & Large language models propose initial clusters; humans validate and refine them. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Despite the dramatic changes in medium, the core principle has remained unchanged for over sixty years: let structure emerge from the data, together.
+
+% =====================================================================
+%  SECTION 3: THE FIVE-STEP PROCESS
+% =====================================================================
+\section{The Five-Step Process}
+\label{sec:process}
+
+The modern affinity diagramming process consists of five sequential steps with an iterative feedback loop. We describe each step below.
+
+\subsection{Step 1: Generate}
+The team collects raw data from all available sources---surveys, system logs, bug reports, user interview transcripts, and brainstorming output. At this stage, no data is judged, filtered, or organized. The objective is simply to gather everything relevant to the problem.
+
+\subsection{Step 2: Record}
+Each individual observation is written onto its own sticky note. The notes must satisfy three constraints:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Atomic:} Each note contains strictly one idea or fact.
+  \item \textbf{Concise:} The language is plain and brief.
+  \item \textbf{Independent:} Each note must make sense on its own, out of context.
+\end{enumerate}
+This step transforms a monolithic dataset into discrete, movable units of information.
+
+\subsection{Step 3: Sort (The Silent Phase)}
+The team approaches the wall and begins grouping related notes together based on natural relationships. Crucially, this step is performed under three rules:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Silent:} No talking is permitted.
+  \item \textbf{Parallel:} All team members work simultaneously.
+  \item \textbf{Fluid:} If a team member disagrees with a placement, they simply move the note elsewhere.
+\end{enumerate}
+We analyze the psychological rationale for silence in Section~\ref{sec:silence} and the mathematical rationale in Section~\ref{sec:math}.
+
+\subsection{Step 4: Cluster and Name}
+Once the silent sorting naturally slows down and the groupings stabilize, the team breaks the silence. They review each emerging group, discuss its meaning, and agree on a descriptive header note that captures the core theme of the cluster. This is the first moment of verbal consensus.
+
+\subsection{Step 5: Build and Iterate}
+Finally, the team looks for relationships between the clusters themselves. Related clusters are grouped under higher-level ``super themes.'' Clusters that are too broad are split; clusters that are too similar are merged. This iterative process continues until the team reaches a stable hierarchy of actionable priorities.
+
+The complete process is summarized in Figure~\ref{fig:process}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.4cm,
+  box/.style={rectangle, rounded corners=3pt, draw=black, line width=0.7pt,
+    fill=white, align=center, font=\small, inner sep=6pt, text width=2.2cm, minimum height=1.4cm},
+  arr/.style={->, thick, >=stealth}
+]
+  \node[box, fill=yellow!30]  (n1) {1. Generate};
+  \node[box, fill=pink!30,   right=of n1] (n2) {2. Record};
+  \node[box, fill=cyan!20,   right=of n2] (n3) {3. Sort\\(silent)};
+  \node[box, fill=green!20,  right=of n3] (n4) {4. Cluster\\and Name};
+  \node[box, fill=orange!20, right=of n4] (n5) {5. Build\\and Iterate};
+  \draw[arr] (n1) -- (n2);
+  \draw[arr] (n2) -- (n3);
+  \draw[arr] (n3) -- (n4);
+  \draw[arr] (n4) -- (n5);
+  \draw[arr, dashed] (n5.south) .. controls +(0,-1.0) and +(0,-1.0) .. (n3.south)
+    node[midway, below, font=\scriptsize] {iterate};
+\end{tikzpicture}
+\caption{The five-step affinity diagramming process with the iterative feedback loop between Steps 3--5.}
+\label{fig:process}
+\end{figure}
+
+The output of this process is a \textbf{dimensionality reduction funnel}. A typical session begins with over 200 raw observations. After sorting, these collapse into approximately 40 small clusters. Naming reduces them to roughly 8 themes, and the final hierarchy distills them into 3 actionable priorities---a $67\times$ data reduction in which every priority traces back to the original raw evidence.
+
+\begin{table}[H]
+\centering
+\caption{The dimensionality reduction achieved by affinity diagramming.}
+\label{tab:funnel}
+\vspace{0.2cm}
+\begin{tabular}{lrl}
+\toprule
+\textbf{Stage} & \textbf{Count} & \textbf{Corresponding Step} \\
+\midrule
+Raw observations & 200+ & Steps 1--2 (Generate \& Record) \\
+Small clusters & $\sim$40 & Step 3 (Sort) \\
+Named themes & $\sim$8 & Step 4 (Cluster \& Name) \\
+Actionable priorities & $\sim$3 & Step 5 (Build \& Iterate) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+%  SECTION 4: MATHEMATICAL FOUNDATIONS
+% =====================================================================
+\section{Mathematical Foundations}
+\label{sec:math}
+
+We now provide a rigorous analysis of two questions: (1)~why exhaustive enumeration of groupings is computationally intractable, and (2)~why silent sorting is the most efficient algorithm for human consensus.
+
+\subsection{The Combinatorial Explosion: Bell Numbers}
+
+When a team attempts to group $n$ unstructured notes, they face a combinatorial explosion of possibilities. We formalize this with the following definition and theorem.
+
+\begin{definition}[Bell Number]
+\label{def:bell}
+The $n$-th Bell number $B_n$ is the number of distinct partitions of a set of $n$ elements into non-empty, non-overlapping subsets.
+\end{definition}
+
+\begin{theorem}[Grouping Complexity]
+\label{thm:bell}
+The number of possible ways to partition $n$ sticky notes into any number of non-empty clusters is the $n$-th Bell number $B_n$.
+\end{theorem}
+
+\begin{proof}
+The task of grouping $n$ distinct sticky notes into non-overlapping clusters, where each note belongs to exactly one cluster and no cluster is empty, is precisely the task of partitioning a set of $n$ elements. By Definition~\ref{def:bell}, the number of such partitions is $B_n$.
+\end{proof}
+
+The Bell numbers satisfy the recurrence relation given in Equation~\eqref{eq:bell}.
+
+\begin{equation}
+\label{eq:bell}
+B_n = \sum_{k=0}^{n-1} \binom{n-1}{k} B_k, \qquad B_0 = 1.
+\end{equation}
+
+The growth rate of $B_n$ is super-exponential. We summarize the values for several practical session sizes in Table~\ref{tab:bell}.
+
+\begin{table}[H]
+\centering
+\caption{Growth of Bell numbers for increasing numbers of notes.}
+\label{tab:bell}
+\vspace{0.2cm}
+\begin{tabular}{rr}
+\toprule
+\textbf{Notes} ($n$) & \textbf{Possible groupings} ($B_n$) \\
+\midrule
+5 & 52 \\
+10 & 115,975 \\
+15 & $\approx 1.4 \times 10^{9}$ \\
+20 & $\approx 5.2 \times 10^{13}$ \\
+40 & $\approx 1.6 \times 10^{35}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  bar width=18pt,
+  width=10cm, height=6cm,
+  ymin=0, ymax=40,
+  ylabel={$\log_{10}(B_n)$},
+  xlabel={Number of notes ($n$)},
+  symbolic x coords={5,10,15,20,40},
+  xtick=data,
+  nodes near coords,
+  nodes near coords style={font=\small},
+  ymajorgrids,
+  grid style={gray!20},
+]
+\addplot[fill=cyan!40, draw=black] coordinates
+  {(5,1.72) (10,5.06) (15,9.15) (20,13.72) (40,35.20)};
+\end{axis}
+\end{tikzpicture}
+\caption{Super-exponential growth of the Bell number $B_n$ (displayed on a $\log_{10}$ scale).}
+\label{fig:bell}
+\end{figure}
+
+\begin{remark}
+With 40 notes---a modest real-world session---the number of possible groupings exceeds $10^{35}$. No algorithm, and certainly no team of humans, can exhaustively enumerate these possibilities. Human intuition solves in minutes what brute-force computation cannot solve in a lifetime.
+\end{remark}
+
+\subsection{Time Complexity of Consensus}
+
+We now compare the time complexity of two approaches to building consensus: vocal debate and silent sorting.
+
+\begin{lemma}[Complexity of Vocal Debate]
+\label{lem:vocal}
+Vocal debate over $N$ ideas requires $\mathcal{O}(N^2)$ time.
+\end{lemma}
+
+\begin{proof}
+In a sequential vocal debate, the team must evaluate the relationship between every pair of ideas. With $N$ ideas, the number of unique pairs is
+\[
+\binom{N}{2} = \frac{N(N-1)}{2}.
+\]
+Since each pair requires at least a constant amount of discussion time, the total time is bounded below by $\Omega(N^2)$ and bounded above by $\mathcal{O}(N^2)$. Therefore, the time complexity of vocal debate is $\Theta(N^2)$.
+\end{proof}
+
+\begin{theorem}[Complexity of Silent Sorting]
+\label{thm:silent}
+Silent sorting with $p$ parallel participants requires $\mathcal{O}(N/p)$ time, which simplifies to $\mathcal{O}(N)$ for a fixed team size.
+\end{theorem}
+
+\begin{proof}
+In silent sorting, each of the $p$ participants independently processes a share of the $N$ notes. Since no participant waits for any other participant (there is no sequential bottleneck), the work is divided evenly. Each participant processes approximately $N/p$ notes in constant time per note. The total wall-clock time is therefore $\mathcal{O}(N/p)$. For a team of fixed size $p$, this reduces to $\mathcal{O}(N)$.
+\end{proof}
+
+\begin{corollary}
+Silent sorting achieves a quadratic-to-linear speedup over vocal debate.
+\end{corollary}
+
+Figure~\ref{fig:complexity} illustrates this comparison graphically.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=10cm, height=6cm,
+  xlabel={Number of ideas ($N$)},
+  ylabel={Time},
+  xmin=0, xmax=50, ymin=0, ymax=600,
+  legend pos=north west,
+  ymajorgrids, grid style={gray!20},
+]
+\addplot[red, thick, domain=0:50, samples=100] {0.25*x*x};
+\addlegendentry{Vocal Debate: $\mathcal{O}(N^2)$}
+\addplot[green!60!black, thick, domain=0:50, samples=100] {5*x};
+\addlegendentry{Silent Sorting: $\mathcal{O}(N)$}
+\end{axis}
+\end{tikzpicture}
+\caption{Time complexity comparison: vocal debate ($\mathcal{O}(N^2)$, red) versus silent sorting ($\mathcal{O}(N)$, green).}
+\label{fig:complexity}
+\end{figure}
+
+% =====================================================================
+%  SECTION 5: THE PSYCHOLOGY OF SILENCE
+% =====================================================================
+\section{The Psychology of Silence}
+\label{sec:silence}
+
+The requirement for absolute silence during Step~3 is not arbitrary. It is grounded in the cognitive psychology of group decision-making, specifically in the phenomenon known as \textbf{anchoring bias}.
+
+\begin{definition}[Anchoring Bias]
+Anchoring bias is a cognitive bias in which an individual's judgment is disproportionately influenced by the first piece of information they encounter (the ``anchor''), causing subsequent estimates to cluster around the anchor value.
+\end{definition}
+
+In the context of affinity diagramming, anchoring manifests when one team member speaks first and names a category. The rest of the team unconsciously drifts toward that category, regardless of whether it is the most appropriate grouping. The result is a set of clusters that reflects the loudest voice rather than the collective understanding of the data.
+
+Silent sorting neutralizes anchoring bias by ensuring that every participant's interpretation reaches the wall \emph{before} any verbal debate begins. Each team member acts as an independent cognitive agent, evaluating relationships based solely on their own reading of the data.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{anchoring_bias_image.png}
+\caption{Anchoring bias in vocal debate: the first speaker's category attracts the rest of the team's groupings.}
+\label{fig:anchoring}
+\end{figure}
+
+% =====================================================================
+%  SECTION 6: GROUP DYNAMICS
+% =====================================================================
+\section{Group Dynamics in Real-World Sessions}
+\label{sec:dynamics}
+
+Affinity diagramming is fundamentally a social activity. Judge, Pyla, McCrickard, Harrison, and Hartson observed real affinity sessions and identified three concerns that any tool supporting the method must address~\cite{judge2008}:
+
+\begin{enumerate}
+  \item \textbf{Shared awareness:} Every team member must see what others are moving, grouping, and renaming as it happens. Without real-time visibility, the group loses track of the emerging structure.
+  \item \textbf{Cognitive offloading:} The wall physically holds the ideas, so no individual must keep hundreds of data points in working memory. The wall serves as the team's external memory.
+  \item \textbf{Organizing and searching:} As the wall fills up, the team must be able to relocate notes, compare clusters, and revisit earlier decisions without losing the thread.
+\end{enumerate}
+
+\subsection{Team Roles}
+
+A well-run affinity session assigns four specialized roles to the participants. We summarize these roles in Table~\ref{tab:roles}.
+
+\begin{table}[H]
+\centering
+\caption{Team roles in an affinity diagramming session.}
+\label{tab:roles}
+\vspace{0.2cm}
+\begin{tabular}{lp{9cm}}
+\toprule
+\textbf{Role} & \textbf{Responsibility} \\
+\midrule
+Facilitator & Guides the process, manages time, and ensures equal participation. \\
+Note-writer & Transcribes observations onto sticky notes in plain language. \\
+Observer & Watches for orphaned notes and challenges premature grouping. \\
+Clusterer & Physically moves notes into groups and proposes cluster labels. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In small teams, one person may hold multiple roles. The facilitator, for example, often also acts as a clusterer.
+
+\subsection{Coordination Complexity}
+
+The social cost of coordination grows quadratically with team size. A team of $n$ people has
+\begin{equation}
+\label{eq:channels}
+C = \frac{n(n-1)}{2}
+\end{equation}
+bilateral coordination channels. Without clustering, every channel carries raw, unsorted information. This is precisely why shared awareness collapses as groups grow larger.
+
+% =====================================================================
+%  SECTION 7: PHYSICAL vs DIGITAL
+% =====================================================================
+\section{Physical versus Digital Media}
+\label{sec:media}
+
+Harboe and Huang interviewed 13 practitioners about how they actually run clustering sessions and published their findings at CHI~2015~\cite{harboe2015}. We present a summary of their comparison in Table~\ref{tab:comparison}.
+
+\begin{table}[H]
+\centering
+\caption{Physical versus digital media across five evaluation dimensions (adapted from Harboe \& Huang, 2015).}
+\label{tab:comparison}
+\vspace{0.2cm}
+\begin{tabular}{lp{5cm}p{5cm}}
+\toprule
+\textbf{Dimension} & \textbf{Paper Sticky Notes} & \textbf{Digital Tools} \\
+\midrule
+Tangibility & Grab, move, and restack instantly; the hands do the thinking. & Click-and-drag feels slower and more deliberate. \\
+Visibility & Whole wall visible to the whole group at once. & Bounded by screen size; the ``big picture'' is easily lost. \\
+Parallel work & Several people cluster different regions simultaneously. & Often bottlenecked by one person driving the interface. \\
+Documentation & Hard to archive, share, or search afterwards. & Easy to export, version, and revisit later. \\
+Space & Limited by the physical wall and the room. & Effectively unlimited canvas. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The key insight from this study is that neither medium dominates the other across all dimensions. Paper excels in tangibility and parallel collaboration; digital tools dominate in scalability, documentation, and search. The practical recommendation is not to replicate paper on a screen, but to make it easy to move information \emph{between} the two worlds---a \textbf{hybrid} approach.
+
+\subsection{Common Pain Points}
+
+Practitioners report three recurring problems in real sessions:
+\begin{enumerate}
+  \item \textbf{Losing track:} A note moved by a teammate can take minutes to find again; shared awareness fails silently.
+  \item \textbf{Running out of wall:} Physical space caps how much data a session can hold; overlapping notes destroy the overview.
+  \item \textbf{Fragile output:} When the session ends, the team often has only a photograph---not searchable, not reusable.
+\end{enumerate}
+
+Almost every reported problem concerns what happens \emph{after} the clustering, not the clustering itself. This gap between the method's value and its tooling support is exactly why affinity diagramming remains an active HCI research topic.
+
+% =====================================================================
+%  SECTION 8: APPLICATIONS AND EVALUATION
+% =====================================================================
+\section{Applications and Evaluation}
+\label{sec:applications}
+
+\subsection{Evaluating Interactive Prototypes}
+
+Jokela and Lucero demonstrated at INTERACT~2015 that affinity diagrams are not only used for early research~\cite{jokela2015}. They showed that the method is also effective for making sense of usability evaluation data. In their approach, notes are written from two sources during each session: (1)~observations made while the user performs a task, and (2)~quotes from a follow-up interview. Teams add dedicated \textbf{side panels} to capture material that is valuable but does not fit neatly into any usability issue cluster.
+
+\subsection{Measuring Clustering Agreement: The Jaccard Index}
+
+When two researchers---or a human and an AI clustering assistant---group the same notes independently, we need a formal metric to measure how closely their groupings agree. We use the Jaccard similarity index.
+
+\begin{definition}[Jaccard Similarity Index]
+\label{def:jaccard}
+Let $A$ and $B$ be two clusters produced by two independent sorters. The Jaccard similarity index is defined as
+\begin{equation}
+\label{eq:jaccard}
+J(A, B) = \frac{|A \cap B|}{|A \cup B|} \in [0, 1].
+\end{equation}
+\end{definition}
+
+A value of $J = 1$ indicates that the two groupings agree completely; $J = 0$ indicates that they share no notes at all. Empirical studies of independently sorted affinity sessions typically report values of $J \approx 0.4$--$0.6$, indicating real but far from perfect agreement~\cite{judge2008}.
+
+\begin{remark}
+The Jaccard index is exactly the metric used to validate AI-assisted clustering tools against human judgment. If an AI system produces clusters with $J \geq 0.5$ relative to a human expert, it is considered a useful first-pass assistant.
+\end{remark}
+
+\subsection{Comparison with Related Methods}
+
+Affinity diagramming is not the only sensemaking method available. We compare it with two commonly used alternatives in Table~\ref{tab:methods}.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of three sensemaking methods.}
+\label{tab:methods}
+\vspace{0.2cm}
+\begin{tabular}{lp{2.5cm}p{2.5cm}p{2cm}cc}
+\toprule
+\textbf{Method} & \textbf{Direction} & \textbf{Input} & \textbf{Output} & \textbf{Team Size} & \textbf{Silence?} \\
+\midrule
+Affinity diagram & Bottom-up & Observations & Themes & 3--8 & Yes \\
+Brainstorming & Free-form & New ideas & Idea list & Any & No \\
+Mind mapping & Top-down & Central topic & Concept tree & 1+ & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The critical distinction is that affinity diagramming is the only method in which the categories emerge from the data rather than being imposed by the analyst.
+
+% =====================================================================
+%  SECTION 9: THE FUTURE
+% =====================================================================
+\section{The Future: AI-Assisted Clustering}
+\label{sec:future}
+
+The tool landscape for affinity diagramming is evolving rapidly. Table~\ref{tab:tools} summarizes four distinct settings in use today.
+
+\begin{table}[H]
+\centering
+\caption{The four settings of modern affinity diagramming.}
+\label{tab:tools}
+\vspace{0.2cm}
+\begin{tabular}{lp{3.5cm}p{4cm}p{3.5cm}}
+\toprule
+\textbf{Setting} & \textbf{Typical Medium} & \textbf{Strength} & \textbf{Main Limitation} \\
+\midrule
+Physical & Sticky notes on a wall & Fast, tangible, everyone works in parallel. & Cannot be archived, searched, or joined remotely. \\
+Digital & Shared online canvases & Unlimited space; the board is the record. & Screen-bound overview; often one active editor. \\
+Hybrid & Paper notes photographed and digitized & Keeps the tangible session and adds a durable record. & Transfer between the two is still manual work. \\
+AI-assisted & Digital canvas with model suggestions & Handles first-pass grouping at large scale. & Risks flattening the outliers that matter most. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Early experiments with AI-assisted clustering suggest that automation primarily reduces transcription and write-up effort, not interpretation effort. The human role shifts from physically sorting notes to validating and refining machine-generated clusters. The open research problem is that no setting yet provides a team with both the speed of paper \emph{and} a fully searchable, persistent digital record.
+
+% =====================================================================
+%  SECTION 10: CONCLUSION
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Affinity diagramming is a mathematically efficient, psychologically grounded method for collaborative sensemaking. We have shown the following results in this report:
+
+\begin{enumerate}
+  \item The number of possible groupings of $n$ notes is the Bell number $B_n$, which grows super-exponentially (Theorem~\ref{thm:bell}). With 40 notes, $B_{40} \approx 1.6 \times 10^{35}$.
+  \item Vocal debate requires $\mathcal{O}(N^2)$ time (Lemma~\ref{lem:vocal}), while silent sorting achieves $\mathcal{O}(N)$ time (Theorem~\ref{thm:silent}).
+  \item The silence rule is not arbitrary; it is a deliberate countermeasure against anchoring bias.
+  \item The Jaccard similarity index $J(A,B) = \frac{|A \cap B|}{|A \cup B|}$ provides a formal metric for evaluating clustering agreement between humans and AI systems.
+\end{enumerate}
+
+Over sixty years after its invention, affinity diagramming remains one of the most widely taught sensemaking methods in computer science---and the gap between its value and its tooling support ensures that it will remain an active research topic for years to come.
+
+% =====================================================================
+%  REFERENCES
+% =====================================================================
+\begin{thebibliography}{9}
+
+\bibitem{kawakita1991}
+Kawakita, J. (1991).
+\textit{The Original KJ Method.}
+Kawakita Research Institute, Tokyo.
+
+\bibitem{beyer1998}
+Beyer, H., \& Holtzblatt, K. (1998).
+\textit{Contextual Design: Defining Customer-Centered Systems.}
+Morgan Kaufmann.
+
+\bibitem{judge2008}
+Judge, T.~K., Pyla, P.~S., McCrickard, D.~S., Harrison, S., \& Hartson, H.~R. (2008).
+Studying Group Decision Making in Affinity Diagramming.
+\textit{Technical Report TR-08-16}, Computer Science, Virginia Tech.
+
+\bibitem{harboe2015}
+Harboe, G., \& Huang, E.~M. (2015).
+Real-World Affinity Diagramming Practices: Bridging the Paper--Digital Gap.
+\textit{Proceedings of CHI 2015}, ACM.
+
+\bibitem{jokela2015}
+Jokela, T., \& Lucero, A. (2015).
+Using Affinity Diagrams to Evaluate Interactive Prototypes.
+\textit{Human--Computer Interaction --- INTERACT 2015}, Springer.
+
+\end{thebibliography}
+
+\end{document}

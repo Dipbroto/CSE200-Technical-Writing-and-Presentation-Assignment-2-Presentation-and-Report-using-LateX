@@ -1,0 +1,856 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage{charter}
+
+\renewcommand{\familydefault}{bch}
+\newcommand{\dispfont}{\fontfamily{pag}\selectfont}
+\newcommand{\prosefont}{\fontfamily{bch}\selectfont}
+\newcommand{\datafont}{\fontfamily{phv}\selectfont}
+\DeclareTextFontCommand{\disp}{\dispfont}
+
+\newcommand{\hi}[1]{\textcolor{pinred}{\textbf{#1}}}
+\newcommand{\srcnote}[1]{%
+  {\color{cork}\scriptsize\itshape
+   \textcolor{stickyO}{\rule[0.2ex]{1.6ex}{1.6ex}}\ #1\par}}
+\newcommand{\figcap}[1]{%
+  {\color{cork!85}\tiny\itshape #1\par}}
+\newcommand{\keyline}[1]{%
+  {\centering\dispfont\footnotesize\bfseries\color{pinred}#1\par}}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{ragged2e}
+\usepackage{tcolorbox}
+\usepackage{amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{tikz}
+\usetikzlibrary{shadows,arrows.meta,positioning,fit,backgrounds,
+                calc,decorations.pathmorphing,shapes.geometric,
+                overlay-beamer-styles}
+
+\definecolor{ink}      {HTML}{2B2118}
+\definecolor{paper}    {HTML}{FBF6EA}
+\definecolor{cork}     {HTML}{4A3423}
+\definecolor{stickyY}  {HTML}{FFD93D}
+\definecolor{stickyP}  {HTML}{FF7A93}
+\definecolor{stickyB}  {HTML}{5FC9F2}
+\definecolor{stickyG}  {HTML}{A8E06A}
+\definecolor{stickyO}  {HTML}{FFAB4A}
+\definecolor{pinred}   {HTML}{C0392B}
+\definecolor{softgrey} {HTML}{E8E1D2}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=pinred}
+\setbeamercolor{itemize item}{fg=pinred}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamercolor{frametitle}{fg=ink}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.38cm}%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    {\dispfont\usebeamerfont{frametitle}\insertframetitle}\par
+    \vspace{2pt}%
+    \textcolor{pinred}{\rule{1.9cm}{2.2pt}}%
+    \textcolor{stickyO}{\rule{0.95cm}{2.2pt}}%
+    \textcolor{stickyY}{\rule{0.5cm}{2.2pt}}%
+  \end{beamercolorbox}%
+}
+
+\newcommand{\partlabel}{}
+\setbeamertemplate{footline}{%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.2ex,dp=1.2ex,leftskip=0.8cm]{}
+    \tiny\textcolor{cork}{\partlabel}
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.2ex,dp=1.2ex,rightskip=0.8cm]{}
+    \hfill\tiny\textcolor{cork}{Affinity Diagramming \quad\textbar\quad \insertframenumber\,/\,\inserttotalframenumber}
+  \end{beamercolorbox}}%
+  \vspace*{1pt}
+}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
+
+\tikzset{
+  shadowy/.style={drop shadow={shadow xshift=1.5pt,shadow yshift=-1.7pt,
+                               fill=black,opacity=0.20}},
+  sticky/.style={fill=stickyY, draw=none, text=ink, align=center,
+      inner sep=5pt, font=\scriptsize\dispfont, text width=2.4cm,
+      minimum height=2.0cm, shadowy},
+  blank/.style={fill=stickyY, draw=none, minimum width=1.8cm,
+      minimum height=1.2cm, shadowy},
+  pin@dot/.style={circle, fill=pinred, minimum size=4pt, inner sep=0pt},
+  flowbox/.style={rectangle, rounded corners=2pt, draw=ink, line width=0.7pt,
+      fill=white, align=center, font=\tiny\dispfont, inner sep=5pt,
+      text width=1.85cm, minimum height=1.45cm},
+  arrowline/.style={-{Stealth[length=2.6mm]}, line width=1pt, draw=pinred},
+  string/.style={draw=pinred, line width=1pt, dash pattern=on 1pt off 3pt},
+  rolenode/.style={circle, minimum size=1.3cm, draw=cork, line width=0.8pt,
+      font=\tiny\bfseries\dispfont, align=center, shadowy, text=ink},
+  toolcard/.style={rectangle, rounded corners=3pt, draw=cork, line width=0.7pt,
+      fill=white, font=\tiny\dispfont, align=center, inner sep=4pt,
+      text width=2.0cm, minimum height=1.6cm, shadowy},
+}
+
+\newcommand{\iconnum}[2]{%
+  \tikz[baseline=-0.5ex]{%
+    \node[circle, fill=#1, minimum size=16pt, inner sep=0pt,
+          font=\scriptsize\bfseries\dispfont, text=white] {#2};%
+  }%
+}
+\newcommand{\cmark}{\textcolor{stickyG!80!black}{\scriptsize$\checkmark$}}
+\newcommand{\xmark}{\textcolor{pinred}{\scriptsize$\times$}}
+
+\newcommand{\mascotbody}[4]{%
+  \fill[#1, shadowy, rotate=#2] (0,0) -- (1.6,0) -- (1.6,1.3) -- (0.25,1.6)
+        -- (0,1.35) -- cycle;
+  \fill[#1!70!black, rotate=#2] (0,0) -- (0.25,1.6) -- (0.25,1.35)
+        -- (0,1.1) -- cycle;
+  \begin{scope}[rotate=#2]
+  \ifnum#3=1
+    \fill[ink] (0.55,0.95) circle (2.6pt);
+    \fill[ink] (1.05,0.95) circle (2.6pt);
+  \else
+    \fill[ink] (0.55,0.9) circle (2.1pt);
+    \fill[ink] (1.05,0.9) circle (2.1pt);
+  \fi
+  #4
+  \end{scope}%
+}
+\newcommand{\mascotcameo}[6]{%
+\onslide<#1>{%
+\begin{tikzpicture}[remember picture, overlay]
+  \begin{scope}[shift={($(current page.south east)+(-1.55,0.5)$)}, scale=0.4]
+    \mascotbody{#2}{#3}{#4}{#5}
+    \node[draw=ink, fill=white, rounded corners=3pt, line width=0.9pt,
+          font=\scriptsize\dispfont, align=center, inner sep=4pt, anchor=east]
+          (mascotbubble) at (-0.25,1.05) {#6};
+    \draw[ink, line width=0.9pt] (mascotbubble.east) -- ++(0.3,-0.1);
+  \end{scope}
+\end{tikzpicture}%
+}}
+
+\newcommand{\partdivider}[4]{%
+{\setbeamercolor{background canvas}{bg=cork}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[blank, fill=stickyY, rotate=-8] at ($(current page.north east)+(-1.9,-1.7)$) {};
+    \node[blank, fill=stickyP, rotate=6]  at ($(current page.north east)+(-3.6,-2.5)$) {};
+    \node[blank, fill=stickyB, rotate=-3] at ($(current page.south east)+(-2.1,2.2)$) {};
+    \node[blank, fill=stickyG, rotate=9]  at ($(current page.south east)+(-3.8,1.4)$) {};
+  \end{tikzpicture}
+  \vfill
+  \hspace*{0.2cm}\begin{minipage}{0.62\textwidth}
+  \begin{tikzpicture}
+    \node[fill=pinred, text=white, inner sep=4pt, font=\scriptsize\bfseries\dispfont]
+      {\ PART #1 \ };
+  \end{tikzpicture}\\[9pt]
+  {\dispfont\color{stickyY}\LARGE\bfseries #2}\\[9pt]
+  {\color{paper}\small #3}\\[14pt]
+  {\color{stickyO}\footnotesize\bfseries Presented by: #4}
+  \end{minipage}
+  \vfill
+\end{frame}}}
+
+\begin{document}
+
+{\setbeamercolor{background canvas}{bg=cork}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \node[blank, fill=stickyY, rotate=-7, minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-2.0,1.9)$) {};
+  \node[blank, fill=stickyP, rotate=5,  minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-3.7,1.4)$) {};
+  \node[blank, fill=stickyB, rotate=-4, minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-2.3,0.1)$) {};
+  \node[blank, fill=stickyG, rotate=8,  minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-3.9,-0.5)$) {};
+  \node[blank, fill=stickyO, rotate=-2, minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-2.1,-1.8)$) {};
+  \node[blank, fill=paper,   rotate=4,  minimum width=1.7cm, minimum height=1.4cm]
+    at ($(current page.east)+(-3.8,-2.4)$) {};
+\end{tikzpicture}
+\vfill
+\hspace*{0.3cm}\begin{minipage}{0.56\textwidth}
+  {\dispfont\color{stickyO}\scriptsize\bfseries CSE200 \ \textbar\ \ TECHNICAL WRITING AND PRESENTATION}\\[12pt]
+  {\dispfont\color{paper}\fontsize{32}{36}\selectfont\bfseries Affinity\\ Diagramming}\\[10pt]
+  {\color{stickyY}\rule{3.6cm}{2.5pt}}\\[10pt]
+  {\color{paper}\footnotesize Turning a wall of scattered observations
+   into shared understanding.}\\[14pt]
+  {\color{paper}\scriptsize\bfseries Presenters:}
+  {\color{paper}\scriptsize Mahdiat Tarannum (2305073) \ \textbullet\ \ Anindya Nag Arghya (2305086) \ \textbullet\ \ Dipbroto Karmokar Dip (2305089)}\\[3pt]
+  {\color{stickyO}\scriptsize Course Instructor: Ms.\ Novia}
+\end{minipage}
+\vfill
+\end{frame}}
+
+
+\partdivider{ONE}{Foundations}
+  {What affinity diagramming is, where it came from, and why CSE relies on it.}
+  {Dipbroto Karmokar Dip (2305089)}
+
+\renewcommand{\partlabel}{Part 1 --- Foundations}
+
+\begin{frame}{What is an affinity diagram?}
+
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+  \footnotesize \justifying
+  A technique for organising a large number of unstructured ideas,
+  observations or data points into groups based on their
+  \hi{natural relationships} --- their \emph{affinity} for one another.
+  \\[6pt]
+  \onslide<2->{%
+  It converts raw qualitative material --- meeting notes, survey responses,
+  error logs --- into \hi{visible themes} a whole team can
+  reason about at once.}
+  \\[8pt]
+  \onslide<3->{%
+  \begin{tcolorbox}[colback=stickyG!25, colframe=stickyG!90!black,
+                    boxrule=0.9pt, arc=1pt, left=5pt, right=5pt,
+                    top=3pt, bottom=3pt]
+  \scriptsize\hi{Core principle:} you do not \emph{decide} the categories
+  --- you \emph{discover} them, bottom-up from the data.
+  \end{tcolorbox}}
+\end{column}
+
+\begin{column}{0.43\textwidth}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-3.0,-3.3) rectangle (3.0,2.6);
+  \node[sticky, fill=stickyY, rotate=-5, text width=3.2cm,
+        minimum height=1.3cm] (a) at (-0.1,1.7)
+        {``API response time is exceeding two seconds''};
+  \node[pin@dot] at (a.north) {};
+
+  \only<2->{
+  \node[sticky, fill=stickyP, rotate=4, text width=3.2cm,
+        minimum height=1.3cm] (b) at (0.2,-0.2)
+        {``Database lock timeouts are failing transactions''};
+  \node[pin@dot] at (b.north) {};}
+
+  \only<3>{
+  \node[sticky, fill=stickyB, rotate=-3, text width=3.2cm,
+        minimum height=1.3cm] (c) at (0,-2.3)
+        {\textbf{Theme:} backend performance bottlenecks};
+  \node[pin@dot] at (c.north) {};
+  \draw[string] (-1.0,0.95) -- (-0.9,-1.5);
+  \draw[string] (1.2,-0.9) -- (1.0,-1.6);}
+
+  \only<4->{
+  \node[sticky, fill=stickyY, rotate=-2, text width=1.35cm,
+        minimum height=0.7cm, font=\tiny\dispfont] (n1) at (-1.6,1.9) {Note 1};
+  \node[sticky, fill=stickyY, rotate=2, text width=1.35cm,
+        minimum height=0.7cm, font=\tiny\dispfont] (n2) at (1.6,1.9) {Note 2};
+  \node[sticky, fill=stickyB, rotate=-1, text width=2.2cm,
+        minimum height=0.7cm, font=\tiny\dispfont] (th) at (0,0.2)
+        {\textbf{Theme:}\\Performance};
+  \node[sticky, fill=stickyG, rotate=1, text width=2.6cm,
+        minimum height=0.7cm, font=\tiny\dispfont] (pr) at (0,-1.8)
+        {\textbf{Priority:}\\Optimize queries};
+  \draw[arrowline, cork!60] (n1.south) -- (th.north west);
+  \draw[arrowline, cork!60] (n2.south) -- (th.north east);
+  \draw[arrowline] (th.south) -- (pr.north);
+  \node[pin@dot] at (n1.north) {};
+  \node[pin@dot] at (n2.north) {};
+  \node[pin@dot] at (th.north) {};
+  \node[font=\tiny\dispfont, text=cork, anchor=west] at (2.3,1.9) {raw};
+  \node[font=\tiny\dispfont, text=cork, anchor=west] at (2.3,0.2) {grouped};
+  \node[font=\tiny\dispfont, text=cork, anchor=west] at (2.3,-1.8) {actionable};
+  }
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Where it came from}
+\vspace{0.05cm}
+\srcnote{Kawakita, J. (1991). \emph{The Original KJ Method.} Kawakita Research Institute.}
+\onslide<2->{\srcnote{Beyer, H. \& Holtzblatt, K. (1998). \emph{Contextual Design: Defining Customer-Centered Systems.} Morgan Kaufmann.}}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-6.7,-3.4) rectangle (6.7,0.9);
+  \draw[line width=1.8pt, cork!40] (-5.4,0) -- (5.4,0);
+
+  \only<1->{
+    \draw[fill=stickyY, draw=cork, line width=0.7pt] (-5.4,0) circle (4.5pt);
+    \node[font=\tiny\bfseries\dispfont, text=cork] at (-5.4,0.45) {1960s};
+    \node[sticky, fill=stickyY, text width=2.2cm, minimum height=2.4cm,
+          font=\tiny\dispfont, rotate=-3, anchor=north] at (-5.4,-0.45) {\textbf{KJ Method}\\[3pt] Kawakita organises
+             anthropological field data in Japan};
+  }
+  \only<2->{
+    \draw[fill=stickyP, draw=cork, line width=0.7pt] (-2.7,0) circle (4.5pt);
+    \node[font=\tiny\bfseries\dispfont, text=cork] at (-2.7,0.45) {1990s};
+    \node[sticky, fill=stickyP, text width=2.2cm, minimum height=2.4cm,
+          font=\tiny\dispfont, rotate=3, anchor=north] at (-2.7,-0.45) {\textbf{Contextual Design}\\[3pt] Adopted as a core
+             sensemaking step in software engineering};
+  }
+  \only<3->{
+    \draw[fill=stickyB, draw=cork, line width=0.7pt] (0,0) circle (4.5pt);
+    \node[font=\tiny\bfseries\dispfont, text=cork] at (0,0.45) {2000s};
+    \node[sticky, fill=stickyB, text width=2.2cm, minimum height=2.4cm,
+          font=\tiny\dispfont, rotate=-3, anchor=north] at (0,-0.45) {\textbf{Agile teams}\\[3pt] Adopted widely for
+             sprint retrospectives and planning};
+  }
+  \only<4->{
+    \draw[fill=stickyG, draw=cork, line width=0.7pt] (2.7,0) circle (4.5pt);
+    \node[font=\tiny\bfseries\dispfont, text=cork] at (2.7,0.45) {2015};
+    \node[sticky, fill=stickyG, text width=2.2cm, minimum height=2.4cm,
+          font=\tiny\dispfont, rotate=3, anchor=north] at (2.7,-0.45) {\textbf{Empirical study}\\[3pt] Research documents
+             how software teams run clustering sessions};
+  }
+  \only<5->{
+    \draw[fill=stickyO, draw=cork, line width=0.7pt] (5.4,0) circle (4.5pt);
+    \node[font=\tiny\bfseries\dispfont, text=cork] at (5.4,0.45) {Today};
+    \node[sticky, fill=stickyO, text width=2.2cm, minimum height=2.4cm,
+          font=\tiny\dispfont, rotate=-3, anchor=north] at (5.4,-0.45) {\textbf{Hybrid \& AI}\\[3pt] Infinite canvases and
+             AI-assisted clustering};
+  }
+\end{tikzpicture}
+
+\vspace{0.35cm}
+\onslide<5->{\keyline{Over sixty years old --- and still one of the most widely
+taught sensemaking methods in computer science.}}
+\end{frame}
+
+\begin{frame}{The five-step process}
+\vspace{0.35cm}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-6.9,-3.0) rectangle (6.9,1.0);
+
+\node[flowbox, fill=stickyY!55] (n1) at (-5.5,0)
+  {\textbf{1. Generate}\\[2pt] Collect raw data: surveys, logs, observations};
+
+\node[flowbox, fill=stickyP!55] (n2) at (-2.75,0)
+  {\textbf{2. Record}\\[2pt] One idea per note, in plain language};
+  \draw[arrowline] (-4.45,0) -- (-3.8,0);
+
+\node[flowbox, fill=stickyB!55] (n3) at (0,0)
+  {\textbf{3. Sort}\\[2pt] \emph{Silently}, in parallel --- no debate yet};
+  \draw[arrowline] (-1.7,0) -- (-1.05,0);
+
+\node[flowbox, fill=stickyG!55] (n4) at (2.75,0)
+  {\textbf{4. Cluster}\\[2pt] Name each emerging group together};
+  \draw[arrowline] (1.05,0) -- (1.7,0);
+  \node[flowbox, fill=stickyO!55] (n5) at (5.5,0)
+  {\textbf{5. Build}\\[2pt] Group clusters into higher-level themes};
+  \draw[arrowline] (3.8,0) -- (4.45,0);
+  \draw[arrowline, dashed]
+    (5.5,-0.78) .. controls +(0,-1.2) and +(0,-1.2) .. (0,-0.78);
+  \node[font=\tiny\dispfont, text=pinred] at (2.75,-2.35)
+    {iterate --- clusters get split, merged and renamed};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Step 1: Generate}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9, transform shape]
+  \useasboundingbox (-2,-2.5) rectangle (2,2.5);
+  % Sources
+  \node[draw=cork!50, fill=softgrey, rounded corners=2pt, minimum width=1.0cm, minimum height=1.3cm] (doc) at (-1, 1.5) {};
+  \draw[cork!50, thin] (-1.3, 1.7) -- (-0.7, 1.7);
+  \draw[cork!50, thin] (-1.3, 1.4) -- (-0.7, 1.4);
+  \draw[cork!50, thin] (-1.3, 1.1) -- (-0.9, 1.1);
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (-1, 2.4) {Logs \& Docs};
+
+  \node[draw=cork!50, fill=softgrey, circle, minimum size=1.2cm] (usr) at (1, 1.5) {};
+  \fill[cork!40] (1, 1.5) circle (0.3cm);
+  \draw[cork!40, line width=1.5pt] (0.75, 1.1) arc (180:0:0.25cm);
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (1, 2.4) {Interviews};
+
+  % Funnel
+  \draw[cork, line width=1.5pt] (-1.5, 0.5) -- (-0.4, -0.5) -- (-0.4, -1.2);
+  \draw[cork, line width=1.5pt] (1.5, 0.5) -- (0.4, -0.5) -- (0.4, -1.2);
+
+  % Arrows from sources
+  \draw[->, cork!60, line width=1pt] (doc.south) -- (-0.5, 0.2);
+  \draw[->, cork!60, line width=1pt] (usr.south) -- (0.5, 0.2);
+
+  % Raw data output
+  \node[circle, fill=stickyY, minimum size=8pt, shadowy] at (0,-0.8) {};
+  \node[circle, fill=stickyP, minimum size=8pt, shadowy] at (-0.2,-1.1) {};
+  \node[circle, fill=stickyB, minimum size=8pt, shadowy] at (0.2,-1.2) {};
+  \node[circle, fill=stickyG, minimum size=8pt, shadowy] at (0,-1.6) {};
+  \node[circle, fill=stickyO, minimum size=8pt, shadowy] at (-0.3,-1.8) {};
+  \node[circle, fill=stickyY, minimum size=8pt, shadowy] at (0.3,-1.9) {};
+  
+  \node[font=\tiny\bfseries\dispfont, text=pinred] at (0,-2.6) {Raw, unstructured data};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\vspace{0.4cm}
+\footnotesize\justifying
+The first step is gathering raw data before any synthesis begins.
+\\[12pt]
+\begin{itemize}
+    \setlength{\itemsep}{8pt}
+    \item \textbf{Surveys \& User Feedback}
+    \item \textbf{System Logs \& Bug Reports}
+    \item \textbf{Interview Transcripts}
+    \item \textbf{Brainstorming Output}
+\end{itemize}
+\vspace{12pt}
+At this stage, you don't judge or organize. You simply collect everything relevant to the problem.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 2: Record}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9, transform shape]
+  \useasboundingbox (-2,-2.5) rectangle (2,2.5);
+  \node[sticky, fill=stickyY, text width=2.5cm, minimum height=2.5cm, font=\scriptsize\dispfont, rotate=-4, align=center] (note) at (0,0) {Database queries timeout during peak load};
+  \node[pin@dot] at (note.north) {};
+  
+  \node[font=\tiny\bfseries\dispfont, text=pinred] at (0,-2.6) {One atomic idea per note};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\vspace{0.4cm}
+\footnotesize\justifying
+Next, we atomize the data. Every individual observation is written onto its own sticky note.
+\\[12pt]
+\begin{itemize}
+    \setlength{\itemsep}{8pt}
+    \item \textbf{Atomic:} Strictly one idea or fact per note.
+    \item \textbf{Concise:} Written in plain language.
+    \item \textbf{Independent:} Notes must make sense on their own, out of context.
+\end{itemize}
+\vspace{12pt}
+This transforms a monolithic dataset into movable, sortable units of information.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 3: Sort}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9, transform shape]
+  \useasboundingbox (-2,-2.5) rectangle (2,2.5);
+  
+  % Hands / cursors moving notes
+  \node[circle, fill=stickyY, minimum size=14pt, shadowy] (y1) at (-1.2, 1.2) {};
+  \node[circle, fill=stickyY, minimum size=14pt, shadowy] (y2) at (-1.5, 0.7) {};
+  \node[circle, fill=stickyP, minimum size=14pt, shadowy] (p1) at (1.2, 1.5) {};
+  \node[circle, fill=stickyP, minimum size=14pt, shadowy] (p2) at (1.5, 1.0) {};
+  
+  \node[circle, fill=stickyY, minimum size=14pt, shadowy] (ym) at (0, -0.5) {};
+  \node[circle, fill=stickyP, minimum size=14pt, shadowy] (pm) at (-0.5, -1.0) {};
+  
+  \draw[->, cork!60, line width=1.5pt, dashed] (ym) -- (-0.8, 0.4);
+  \draw[->, cork!60, line width=1.5pt, dashed] (pm) -- (1.0, 0.6);
+  
+  \node[font=\tiny\bfseries\dispfont, text=pinred] at (0,-2.6) {Parallel, silent movement};
+\end{tikzpicture}
+\mascotcameo{1}{stickyY}{-4}{-2}{\draw[ink, line width=0.9pt] (0.6,0.55) to[out=-20,in=200] (1.0,0.55);}{Sort me!}
+\end{column}
+\begin{column}{0.5\textwidth}
+\vspace{0.4cm}
+\footnotesize\justifying
+The team approaches the wall and begins grouping related notes together based on natural relationships.
+\\[12pt]
+\begin{itemize}
+    \setlength{\itemsep}{8pt}
+    \item \textbf{Silent:} Absolutely no talking.
+    \item \textbf{Parallel:} Everyone works simultaneously.
+    \item \textbf{Fluid:} If you disagree with a placement, just move it somewhere else.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Why silent sorting?}
+\vspace{0.1cm}
+\centering
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+  \centering
+  \includegraphics[height=3.2cm, keepaspectratio]{anchoring_bias_image.png}\\[4pt]
+  {\dispfont\scriptsize\bfseries\color{pinred} Without Affinity Diagramming}\\[2pt]
+  {\tiny\color{cork} The loudest voice anchors the categories ---\\
+   others drift toward it unconsciously.}
+\end{column}
+\begin{column}{0.48\textwidth}
+  \centering
+  \only<2->{%
+  \includegraphics[height=3.2cm, keepaspectratio]{with_affinity_diagramming.png}\\[4pt]
+  {\dispfont\scriptsize\bfseries\color{stickyG!80!black} With Affinity Diagramming}\\[2pt]
+  {\tiny\color{cork} Every person sorts silently first ---\\
+   equal voices, no anchoring.}}
+\end{column}
+\end{columns}
+
+\vspace{0.15cm}
+\only<2->{%
+\begin{tcolorbox}[colback=stickyB!18, colframe=stickyB!80!black,
+                  boxrule=0.9pt, arc=1pt, left=7pt, right=7pt,
+                  top=3pt, bottom=3pt]
+\scriptsize
+\hi{Anchoring bias:} if one person names a category first, the rest of the
+team unconsciously drifts toward it. Silent sorting neutralises this ---
+every participant's interpretation reaches the wall \emph{before} debate begins.
+\end{tcolorbox}}
+\end{frame}
+
+
+\begin{frame}{Step 4: Cluster}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9, transform shape]
+  \useasboundingbox (-2,-2.5) rectangle (2,2.5);
+  
+  \node[circle, fill=stickyY, minimum size=14pt, shadowy] (y1) at (0.2, 0.5) {};
+  \node[circle, fill=stickyY, minimum size=14pt, shadowy] (y2) at (-0.3, 0.0) {};
+  \node[circle, fill=stickyY, minimum size=14pt, shadowy] (y3) at (0.5, -0.3) {};
+  \node[circle, fill=stickyY, minimum size=14pt, shadowy] (y4) at (-0.4, -0.8) {};
+  
+  \node[draw=cork, line width=1.2pt, dashed, rounded corners=4pt, fit=(y1)(y2)(y3)(y4), inner sep=8pt] (box) {};
+  
+  \node[sticky, fill=stickyB, text width=2.0cm, minimum height=0.6cm, font=\tiny\bfseries\dispfont, align=center] (th) at (box.north) {Database\\Performance};
+  \node[pin@dot] at (th.north) {};
+  
+  \node[font=\tiny\bfseries\dispfont, text=pinred] at (0,-2.6) {Naming the emerging centroid};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\vspace{0.4cm}
+\footnotesize\justifying
+Once the silent sorting naturally slows down and clusters stabilize, the team breaks the silence.
+\\[12pt]
+\begin{itemize}
+    \setlength{\itemsep}{8pt}
+    \item \textbf{Discuss:} Review each grouping together.
+    \item \textbf{Name:} Create a header note that describes the core theme of the cluster.
+    \item \textbf{Consensus:} Ensure everyone agrees the header accurately reflects the notes beneath it.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 5: Build}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9, transform shape]
+  \useasboundingbox (-2,-2.5) rectangle (2,2.5);
+  
+  \node[draw=cork, line width=1pt, dashed, rounded corners=3pt, minimum width=1.6cm, minimum height=1.2cm] (c1) at (-1.2, -0.5) {};
+  \node[font=\tiny\bfseries\dispfont, text=cork, align=center] at (-1.2, -0.5) {Cluster\\A};
+  
+  \node[draw=cork, line width=1pt, dashed, rounded corners=3pt, minimum width=1.6cm, minimum height=1.2cm] (c2) at (1.2, -0.5) {};
+  \node[font=\tiny\bfseries\dispfont, text=cork, align=center] at (1.2, -0.5) {Cluster\\B};
+  
+  \node[sticky, fill=stickyG, text width=2.4cm, minimum height=0.8cm, font=\scriptsize\bfseries\dispfont, align=center] (super) at (0, 1.5) {Super Theme};
+  \node[pin@dot] at (super.north) {};
+  
+  \draw[->, cork!60, line width=1.5pt] (c1.north) -- (super.south west);
+  \draw[->, cork!60, line width=1.5pt] (c2.north) -- (super.south east);
+  
+  \draw[->, cork, line width=1pt, dashed] (0, 2.5) arc (90:-90:0.3cm and 0.5cm) node[midway, right, font=\tiny\dispfont, text=pinred] {iterate};
+  
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\vspace{0.4cm}
+\footnotesize\justifying
+Finally, the team looks for relationships between the clusters themselves to build a hierarchy.
+\\[12pt]
+\begin{itemize}
+    \setlength{\itemsep}{8pt}
+    \item \textbf{Hierarchy:} Group related clusters under higher-level "Super Themes".
+    \item \textbf{Iterate:} Break apart clusters that are too broad, or merge ones that are too similar.
+    \item \textbf{Action:} Distill the overarching themes into actionable priorities.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Why silent sorting, not exhaustive comparison}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\footnotesize\justifying
+With $n$ raw notes, the number of ways to partition them into
+\emph{any} number of non-empty groups is the \hi{Bell number} $B_n$:
+\[
+B_n \;=\; \sum_{k=0}^{n-1}\binom{n-1}{k}B_k, \qquad B_0=1.
+\]
+\onslide<2->{%
+Even a modest session makes exhaustive comparison impossible:
+\vspace{4pt}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{1.6cm} >{\centering\arraybackslash}p{4.0cm}}
+\rowcolor{ink}
+{\color{white}\dispfont\tiny\bfseries Notes ($n$)} &
+{\color{white}\dispfont\tiny\bfseries Possible groupings ($B_n$)}\\
+\rowcolor{stickyY!25} \dispfont\tiny 10 & \datafont\tiny 115{,}975\\
+\rowcolor{softgrey!60} \dispfont\tiny 20 & \datafont\tiny $\approx 5.2\times 10^{13}$\\
+\rowcolor{stickyB!20}  \dispfont\tiny 40 & \datafont\tiny $\approx 1.6\times 10^{35}$\\
+\end{tabular}}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\vspace{0.15cm}
+\centering
+{\dispfont\tiny\bfseries\color{cork} Exponential blow-up of $B_n$}\\[5pt]
+\begin{tikzpicture}[scale=0.85]
+\useasboundingbox (-0.4,-0.4) rectangle (5.0,3.8);
+  \fill[stickyY] (0.0,0) rectangle (0.65,0.35);
+  \fill[stickyP] (1.0,0) rectangle (1.65,0.8);
+  \fill[stickyB] (2.0,0) rectangle (2.65,1.6);
+  \fill[stickyG] (3.0,0) rectangle (3.65,2.6);
+  \fill[stickyO] (4.0,0) rectangle (4.65,3.5);
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (0.325,-0.25) {$n$=5};
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (1.325,-0.25) {10};
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (2.325,-0.25) {15};
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (3.325,-0.25) {20};
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (4.325,-0.25) {40};
+  \node[font=\tiny\datafont, text=ink] at (0.325,0.55) {52};
+  \node[font=\tiny\datafont, text=ink] at (1.325,1.0) {116K};
+  \node[font=\tiny\datafont, text=ink] at (2.325,1.8) {1.4B};
+  \node[font=\tiny\datafont, text=ink] at (3.325,2.8) {$10^{13}$};
+  \node[font=\tiny\datafont, text=ink] at (4.325,3.7) {$10^{35}$};
+  \draw[cork!60, line width=0.6pt] (-0.1,0) -- (5.0,0);
+\end{tikzpicture}%
+\\[6pt]
+\begin{tikzpicture}
+\node[sticky, fill=stickyG, rotate=-2, text width=4.3cm,
+      minimum height=1.1cm, font=\scriptsize\dispfont] (m) at (0,0)
+      {No team enumerates $10^{35}$ options --- they \emph{feel}
+       their way to a good grouping, in one silent pass};
+\node[pin@dot] at (m.north) {};
+\end{tikzpicture}
+\onslide<2->{\vspace{4pt}
+\keyline{Human intuition solves in minutes what brute-force
+cannot solve in a lifetime.}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The time complexity of consensus}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering
+{\dispfont\scriptsize\bfseries\color{cork} Algorithm: Vocal Debate vs Silent Sorting}\\[6pt]
+\begin{tikzpicture}[scale=0.85]
+\useasboundingbox (-0.5,-0.5) rectangle (5.5,4.2);
+  
+  % Axes
+  \draw[->, cork!80, line width=0.8pt] (0,0) -- (5.2,0) node[right, font=\tiny\dispfont, text=cork] {$N$ (ideas)};
+  \draw[->, cork!80, line width=0.8pt] (0,0) -- (0,4.0) node[above, font=\tiny\dispfont, text=cork] {Time};
+  
+  % O(N^2) Curve - Vocal Discussion
+  \draw[domain=0:4.2, smooth, variable=\x, pinred, line width=1.5pt] plot ({\x}, {0.2*\x*\x});
+  \node[font=\tiny\bfseries\dispfont, text=pinred, anchor=west] at (2.4, 3.4) {Vocal Debate $\approx \mathcal{O}(N^2)$};
+  \node[font=\tiny\prosefont, text=pinred, anchor=west, align=left] at (2.4, 3.0) {Every idea debated\\against every other};
+  
+  \onslide<2->{
+    % O(N) Line - Silent Sorting
+    \draw[domain=0:4.8, smooth, variable=\x, stickyG!80!black, line width=1.5pt] plot ({\x}, {0.3*\x});
+    \node[font=\tiny\bfseries\dispfont, text=stickyG!80!black, anchor=west] at (3.5, 0.7) {Silent Sort $\approx \mathcal{O}(N)$};
+    \node[font=\tiny\prosefont, text=stickyG!80!black, anchor=west, align=left] at (3.5, 0.3) {Parallel processing};
+  }
+\end{tikzpicture}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\vspace{0.2cm}
+\footnotesize\justifying
+If we treat a meeting as an algorithm, vocal discussion is a \hi{single-threaded sequential process}. With $N$ ideas, discussing how each relates to the others creates an $\mathcal{O}(N^2)$ bottleneck.
+\\[12pt]
+\onslide<2->{%
+Silent sorting changes the architecture:
+\vspace{4pt}
+\begin{itemize}
+    \setlength{\itemsep}{6pt}
+    \item \textbf{Parallel Processing:} 5 members sorting at once is a 5-core processor.
+    \item \textbf{Linear Scaling:} Adding more notes only requires $\mathcal{O}(N)$ time to physically place them.
+\end{itemize}
+\vspace{8pt}
+\begin{tcolorbox}[colback=stickyB!15, colframe=stickyB!85!black,
+                  boxrule=0.8pt, arc=1pt, left=4pt, right=4pt,
+                  top=2pt, bottom=2pt]
+\scriptsize\hi{The takeaway:} Affinity diagramming isn't just UX magic; it is mathematically the most efficient algorithm for human consensus.
+\end{tcolorbox}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{When (and when not) to use it}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\centering
+{\dispfont\scriptsize\bfseries\color{cork} Popularity in Requirements Engineering}\\[6pt]
+\begin{tikzpicture}
+\useasboundingbox (-3.0,-2.8) rectangle (3.0,2.8);
+  \draw[stickyY, line width=14pt, line cap=butt]
+    (89:1.4) arc (89:-60.2:1.4);
+  \draw[stickyP, line width=14pt, line cap=butt]
+    (-62.2:1.4) arc (-62.2:-150.2:1.4);
+  \draw[stickyB, line width=14pt, line cap=butt]
+    (-152.2:1.4) arc (-152.2:-222.2:1.4);
+  \draw[stickyG, line width=14pt, line cap=butt]
+    (-224.2:1.4) arc (-224.2:-269:1.4);
+  \node[font=\scriptsize\bfseries\dispfont, text=ink, align=center] at (0,0)
+    {Method\\[-1pt]\footnotesize Usage};
+  \draw[stickyY!70!black, thin] (14.4:2.0) -- (14.4:2.35);
+  \node[font=\tiny\bfseries\dispfont, text=stickyY!80!black,
+        anchor=south west] at (14.4:2.4) {Affinity 42\%};
+  \draw[stickyP!70!black, thin] (-106.2:2.0) -- (-106.2:2.35);
+  \node[font=\tiny\bfseries\dispfont, text=stickyP!80!black,
+        anchor=north east] at (-106.2:2.4) {Mind Map 25\%};
+  \draw[stickyB!70!black, thin] (-187.2:2.0) -- (-187.2:2.35);
+  \node[font=\tiny\bfseries\dispfont, text=stickyB!80!black,
+        anchor=east] at (-187.2:2.5) {Brainstorm 20\%};
+  \draw[stickyG!70!black, thin] (-246.6:2.0) -- (-246.6:2.35);
+  \node[font=\tiny\bfseries\dispfont, text=stickyG!80!black,
+        anchor=north east] at (-246.6:2.5) {Other 13\%};
+\end{tikzpicture}\\[-4pt]
+\figcap{Illustrative data based on software engineering survey trends.}
+\end{column}
+
+\begin{column}{0.52\textwidth}
+\vspace{0.1cm}
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.5cm} >{\centering}p{1.4cm} >{\centering}p{1.6cm} >{\centering\arraybackslash}p{1.4cm}}
+\rowcolor{ink}
+{\color{white}\dispfont\tiny\bfseries Aspect} &
+{\color{white}\dispfont\tiny\bfseries Affinity} &
+{\color{white}\dispfont\tiny\bfseries Brainstorm} &
+{\color{white}\dispfont\tiny\bfseries Mind Map}\\
+\rowcolor{stickyY!25}
+\dispfont\tiny\bfseries Direction &
+\datafont\tiny Bottom-up &
+\datafont\tiny Free-form &
+\datafont\tiny Top-down\\
+\rowcolor{softgrey!60}
+\dispfont\tiny\bfseries Input &
+\datafont\tiny Observations &
+\datafont\tiny New ideas &
+\datafont\tiny Central topic\\
+\rowcolor{stickyP!20}
+\dispfont\tiny\bfseries Output &
+\datafont\tiny Themes &
+\datafont\tiny Idea list &
+\datafont\tiny Concept tree\\
+\rowcolor{softgrey!60}
+\dispfont\tiny\bfseries Team size &
+\datafont\tiny 3--8 &
+\datafont\tiny Any &
+\datafont\tiny 1+\\
+\rowcolor{stickyB!20}
+\dispfont\tiny\bfseries Silence? &
+\datafont\tiny \cmark\ Yes &
+\datafont\tiny \xmark\ No &
+\datafont\tiny \xmark\ No\\
+\end{tabular}
+
+\vspace{0.3cm}
+\begin{tcolorbox}[colback=stickyO!20, colframe=stickyO!85!black,
+                  boxrule=0.9pt, arc=1pt, left=5pt, right=5pt,
+                  top=3pt, bottom=3pt]
+\scriptsize\hi{Use affinity when} you have 30+ unstructured observations
+and need the \emph{team} to discover categories --- not a lone analyst.
+\end{tcolorbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the method actually does to your data}
+\vspace{0.15cm}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95, transform shape]
+\useasboundingbox (-3.0,-3.3) rectangle (3.6,2.3);
+
+  \fill[stickyY] (-2.7,1.85) -- (2.7,1.85) -- (2.1,1.05) -- (-2.1,1.05) -- cycle;
+  \fill[stickyP] (-2.05,0.95) -- (2.05,0.95) -- (1.5,0.15) -- (-1.5,0.15) -- cycle;
+  \fill[stickyB] (-1.45,0.05) -- (1.45,0.05) -- (0.95,-0.75) -- (-0.95,-0.75) -- cycle;
+  \fill[stickyG] (-0.9,-0.85) -- (0.9,-0.85) -- (0.5,-1.65) -- (-0.5,-1.65) -- cycle;
+
+  \node[font=\tiny\bfseries\dispfont, text=ink] at (0,1.45) {200+ raw observations};
+  \node[font=\tiny\bfseries\dispfont, text=ink] at (0,0.55) {40 small clusters};
+  \node[font=\tiny\bfseries\dispfont, text=ink] at (0,-0.35) {8 named themes};
+  \node[font=\tiny\bfseries\dispfont, text=ink] at (0,-1.25) {3 priorities};
+
+  \node[font=\tiny\dispfont, text=cork, anchor=east] at (-2.9,1.45) {Steps 1--2};
+  \node[font=\tiny\dispfont, text=cork, anchor=east] at (-2.9,0.55) {Step 3};
+  \node[font=\tiny\dispfont, text=cork, anchor=east] at (-2.9,-0.35) {Step 4};
+  \node[font=\tiny\dispfont, text=cork, anchor=east] at (-2.9,-1.25) {Step 5};
+
+  \draw[cork!50, thin, dashed] (2.8,1.45) -- (3.3,1.45);
+  \draw[cork!50, thin, dashed] (1.0,-1.25) -- (3.3,-1.25);
+  \draw[arrowline, cork!60, line width=0.7pt] (3.3,1.35) -- (3.3,-1.15);
+  \node[font=\tiny\bfseries\dispfont, text=pinred, rotate=-90,
+        anchor=south] at (3.55,0.1) {67$\times$ reduction};
+
+  \draw[arrowline] (0,-1.8) -- (0,-2.4);
+  \node[font=\tiny\bfseries\dispfont, text=pinred, align=center] at (0,-2.75)
+    {Every priority still traces\\ back to real observations};
+\end{tikzpicture}
+\end{column}
+
+\begin{column}{0.53\textwidth}
+\vspace{0.2cm}
+\footnotesize\justifying
+The value is not the wall of notes --- it is the \hi{reduction}. Hundreds of
+scattered observations become a handful of decisions a team can act on,
+without ever losing traceability back to the raw evidence.
+\\[8pt]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{p{1.85cm} p{2.0cm} p{2.0cm}}
+\rowcolor{ink}
+{\color{white}\dispfont\tiny\bfseries Method} &
+{\color{white}\dispfont\tiny\bfseries Categories come from} &
+{\color{white}\dispfont\tiny\bfseries Typical use}\\
+\rowcolor{stickyY!30}
+\dispfont\tiny\bfseries Affinity diagram & \tiny The data, during the session &
+\datafont\tiny Team sensemaking\\
+\rowcolor{softgrey!60}
+\dispfont\tiny\bfseries Mind mapping & \tiny Central topic, radiating out &
+\datafont\tiny Concept exploration\\
+\rowcolor{stickyB!25}
+\dispfont\tiny\bfseries Thematic analysis & \tiny One coder, over many passes &
+\datafont\tiny Academic write-up\\
+\end{tabular}
+
+\vspace{6pt}
+\onslide<2->{%
+\begin{tcolorbox}[colback=stickyG!20, colframe=stickyG!85!black,
+                  boxrule=0.8pt, arc=1pt, left=4pt, right=4pt,
+                  top=2pt, bottom=2pt]
+\tiny\hi{Key difference:} the categories are ones that \emph{no individual}
+decided on in advance. They emerge from the group's collective
+reading of the evidence --- and that is what makes the method powerful.
+\end{tcolorbox}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}

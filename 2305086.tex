@@ -1,0 +1,683 @@
+%=====================================================================
+%  AFFINITY DIAGRAMMING  --  HCI Lab Presentation (Beamer)
+%  Part 3: Applications & the Future (Member 3)
+%
+%  COMPILE:  pdflatex myPart.tex     (run TWICE)
+%  Packages used: beamer, tikz, pgfplots, tcolorbox, booktabs, colortbl
+%=====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage{charter}
+
+% --- TYPOGRAPHIC ROLES --------------------------------------------
+% Three families, each with ONE job, so the eye can tell them apart:
+%   pag  URW Gothic (Avant Garde) -- DISPLAY: titles, diagram labels,
+%        sticky notes, table headers. Geometric and rounded.
+%   bch  Bitstream Charter        -- PROSE: body text and captions.
+%        A warm serif; instantly distinct from the display face.
+%   phv  Helvetica                -- DATA: table cells, axis labels.
+\renewcommand{\familydefault}{bch}
+\newcommand{\dispfont}{\fontfamily{pag}\selectfont}
+\newcommand{\prosefont}{\fontfamily{bch}\selectfont}
+\newcommand{\datafont}{\fontfamily{phv}\selectfont}
+\DeclareTextFontCommand{\disp}{\dispfont}
+
+% --- SEMANTIC TEXT COMMANDS ---------------------------------------
+% \hi{}      inline emphasis: bold AND coloured, so it actually pops
+% \srcnote{} the attribution line under a frame title
+% \figcap{}  the small caption sitting under a figure or chart
+% \keyline{} the punchy conclusion after a diagram -- display font,
+%            red, with a marker square; deliberately NOT body text
+\newcommand{\hi}[1]{\textcolor{pinred}{\textbf{#1}}}
+\newcommand{\srcnote}[1]{%
+  {\color{cork}\scriptsize\itshape
+   \textcolor{stickyO}{\rule[0.2ex]{1.6ex}{1.6ex}}\ #1\par}}
+\newcommand{\figcap}[1]{%
+  {\color{cork!85}\tiny\itshape #1\par}}
+\newcommand{\keyline}[1]{%
+  {\centering\dispfont\footnotesize\bfseries\color{pinred}#1\par}}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{ragged2e}
+\usepackage{tcolorbox}
+\usepackage{amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{tikz}
+\usetikzlibrary{shadows,arrows.meta,positioning,fit,backgrounds,
+                calc,decorations.pathmorphing,shapes.geometric,
+                overlay-beamer-styles}
+
+%---------------------------------------------------------------
+%  1.  COLOUR PALETTE  (sticky-note inspired)
+%---------------------------------------------------------------
+\definecolor{ink}      {HTML}{2B2118}
+\definecolor{paper}    {HTML}{FBF6EA}
+\definecolor{cork}     {HTML}{4A3423}
+\definecolor{stickyY}  {HTML}{FFD93D}
+\definecolor{stickyP}  {HTML}{FF7A93}
+\definecolor{stickyB}  {HTML}{5FC9F2}
+\definecolor{stickyG}  {HTML}{A8E06A}
+\definecolor{stickyO}  {HTML}{FFAB4A}
+\definecolor{pinred}   {HTML}{C0392B}
+\definecolor{softgrey} {HTML}{E8E1D2}
+
+%---------------------------------------------------------------
+%  2.  CUSTOM BEAMER THEME
+%---------------------------------------------------------------
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=pinred}
+\setbeamercolor{itemize item}{fg=pinred}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamercolor{frametitle}{fg=ink}
+
+% frame title: display font, larger, with a three-colour rule underneath
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.38cm}%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    {\dispfont\usebeamerfont{frametitle}\insertframetitle}\par
+    \vspace{2pt}%
+    \textcolor{pinred}{\rule{1.9cm}{2.2pt}}%
+    \textcolor{stickyO}{\rule{0.95cm}{2.2pt}}%
+    \textcolor{stickyY}{\rule{0.5cm}{2.2pt}}%
+  \end{beamercolorbox}%
+}
+
+\newcommand{\partlabel}{}
+\setbeamertemplate{footline}{%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.2ex,dp=1.2ex,leftskip=0.8cm]{}
+    \tiny\textcolor{cork}{\partlabel}
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.2ex,dp=1.2ex,rightskip=0.8cm]{}
+    \hfill\tiny\textcolor{cork}{Affinity Diagramming \quad\textbar\quad \insertframenumber}
+  \end{beamercolorbox}}%
+  \vspace*{1pt}
+}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
+
+%---------------------------------------------------------------
+%  3.  TikZ STYLES
+%---------------------------------------------------------------
+\tikzset{
+  shadowy/.style={drop shadow={shadow xshift=1.5pt,shadow yshift=-1.7pt,
+                               fill=black,opacity=0.20}},
+  % text-bearing sticky note
+  sticky/.style={fill=stickyY, draw=none, text=ink, align=center,
+      inner sep=5pt, font=\scriptsize\dispfont, text width=2.4cm,
+      minimum height=2.0cm, shadowy},
+  % blank sticky note (no text width, sized by minimum dimensions)
+  blank/.style={fill=stickyY, draw=none, minimum width=1.8cm,
+      minimum height=1.2cm, shadowy},
+  pin@dot/.style={circle, fill=pinred, minimum size=4pt, inner sep=0pt},
+  flowbox/.style={rectangle, rounded corners=2pt, draw=ink, line width=0.7pt,
+      fill=white, align=center, font=\tiny\dispfont, inner sep=5pt,
+      text width=1.85cm, minimum height=1.45cm},
+  arrowline/.style={-{Stealth[length=2.6mm]}, line width=1pt, draw=pinred},
+  string/.style={draw=pinred, line width=1pt, dash pattern=on 1pt off 3pt},
+  % -- additional styles for supplementary slides --
+  rolenode/.style={circle, minimum size=1.3cm, draw=cork, line width=0.8pt,
+      font=\tiny\bfseries\dispfont, align=center, shadowy, text=ink},
+  toolcard/.style={rectangle, rounded corners=3pt, draw=cork, line width=0.7pt,
+      fill=white, font=\tiny\dispfont, align=center, inner sep=4pt,
+      text width=2.0cm, minimum height=1.6cm, shadowy},
+}
+
+% numbered circle icon (matches the display font used elsewhere)
+\newcommand{\iconnum}[2]{%
+  \tikz[baseline=-0.5ex]{%
+    \node[circle, fill=#1, minimum size=16pt, inner sep=0pt,
+          font=\scriptsize\bfseries\dispfont, text=white] {#2};%
+  }%
+}
+\newcommand{\cmark}{\textcolor{stickyG!80!black}{\scriptsize$\checkmark$}}
+\newcommand{\xmark}{\textcolor{pinred}{\scriptsize$\times$}}
+
+% --- MASCOT: a small folded-corner sticky note with a simple face ---
+% Appears exactly once per part, bottom-right corner, final overlay only.
+% #1 fill colour  #2 rotation  #3 eye style (0=normal,1=wide)  #4 mouth path
+\newcommand{\mascotbody}[4]{%
+  \fill[#1, shadowy, rotate=#2] (0,0) -- (1.6,0) -- (1.6,1.3) -- (0.25,1.6)
+        -- (0,1.35) -- cycle;
+  \fill[#1!70!black, rotate=#2] (0,0) -- (0.25,1.6) -- (0.25,1.35)
+        -- (0,1.1) -- cycle;
+  \begin{scope}[rotate=#2]
+  \ifnum#3=1
+    \fill[ink] (0.55,0.95) circle (2.6pt);
+    \fill[ink] (1.05,0.95) circle (2.6pt);
+  \else
+    \fill[ink] (0.55,0.9) circle (2.1pt);
+    \fill[ink] (1.05,0.9) circle (2.1pt);
+  \fi
+  #4
+  \end{scope}%
+}
+% #1 overlay spec  #2 colour  #3 rotation  #4 eyes  #5 mouth code  #6 line
+\newcommand{\mascotcameo}[6]{%
+\onslide<#1>{%
+\begin{tikzpicture}[remember picture, overlay]
+  \begin{scope}[shift={($(current page.south east)+(-1.55,0.5)$)}, scale=0.4]
+    \mascotbody{#2}{#3}{#4}{#5}
+    \node[draw=ink, fill=white, rounded corners=3pt, line width=0.9pt,
+          font=\scriptsize\dispfont, align=center, inner sep=4pt, anchor=east]
+          (mascotbubble) at (-0.25,1.05) {#6};
+    \draw[ink, line width=0.9pt] (mascotbubble.east) -- ++(0.3,-0.1);
+  \end{scope}
+\end{tikzpicture}%
+}}
+
+%---------------------------------------------------------------
+%  4.  SECTION DIVIDER
+%---------------------------------------------------------------
+\newcommand{\partdivider}[5]{%
+{\setbeamercolor{background canvas}{bg=cork}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[blank, fill=stickyY, rotate=-8] at ($(current page.north east)+(-1.9,-1.7)$) {};
+    \node[blank, fill=stickyP, rotate=6]  at ($(current page.north east)+(-3.6,-2.5)$) {};
+    \node[blank, fill=stickyB, rotate=-3] at ($(current page.south east)+(-2.1,2.2)$) {};
+    \node[blank, fill=stickyG, rotate=9]  at ($(current page.south east)+(-3.8,1.4)$) {};
+  \end{tikzpicture}
+  \vfill
+  \hspace*{0.2cm}\begin{minipage}{0.62\textwidth}
+  \begin{tikzpicture}
+    \node[fill=pinred, text=white, inner sep=4pt, font=\scriptsize\bfseries\dispfont]
+      {\ PART #1 \ };
+  \end{tikzpicture}\\[9pt]
+  {\dispfont\color{stickyY}\LARGE\bfseries #2}\\[9pt]
+  {\color{paper}\small #3}\\[14pt]
+  {\color{stickyO}\footnotesize\bfseries Presented By : #4}\\[0pt]
+  {\color{stickyO}\footnotesize\bfseries Student Roll : #5}
+  \end{minipage}
+  \vfill
+\end{frame}}}
+
+%=====================================================================
+\begin{document}
+
+
+%=====================================================================
+%  PART 3
+%=====================================================================
+\partdivider{THREE}{Applications \&\\ the Future}
+  {From evaluating prototypes to powering the next generation of
+   human--AI sensemaking tools.}
+  {Anindya Nag Arghya}
+  {2305086}
+
+\renewcommand{\partlabel}{Part 3 --- Applications \& Future}
+
+%---------------- 3.1 prototypes ---------------------------------
+\begin{frame}{Application: evaluating interactive prototypes}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\footnotesize\justifying
+Jokela \& Lucero (INTERACT 2015) show that affinity diagrams are not only for
+early research --- they are also used to make sense of
+\hi{usability evaluation data}.
+\\[6pt]
+\onslide<2->{%
+Notes are written from two sources during a session:}
+\begin{itemize}\scriptsize
+  \item<2-> observations while the user performs the task
+  \item<2-> quotes from the follow-up interview
+\end{itemize}
+\vspace{3pt}
+\onslide<3->{%
+Teams add dedicated \hi{side panels} so that valuable material which
+belongs to no usability issue is never thrown away.}
+\end{column}
+
+\begin{column}{0.47\textwidth}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-3.2,-3.4) rectangle (3.2,3.0);
+  \node[sticky, fill=stickyO, rotate=-3, text width=3.6cm,
+        minimum height=0.8cm, font=\scriptsize\dispfont] (m1) at (0,2.2)
+        {Cluster: navigation issues};
+  \node[pin@dot] at (m1.north) {};
+
+  \node[sticky, fill=stickyP, rotate=2, text width=3.6cm,
+        minimum height=0.8cm, font=\scriptsize\dispfont] (m2) at (0,0.85)
+        {Cluster: onboarding friction};
+  \node[pin@dot] at (m2.north) {};
+
+  \only<3->{
+  \node[sticky, fill=stickyB, rotate=-2, text width=3.6cm,
+        minimum height=0.8cm, font=\scriptsize\dispfont] (m3) at (0,-0.9)
+        {Panel: future research areas};
+  \node[pin@dot] at (m3.north) {};
+
+  \node[sticky, fill=stickyG, rotate=3, text width=3.6cm,
+        minimum height=0.8cm, font=\scriptsize\dispfont] (m4) at (0,-2.3)
+        {Panel: ideas / IPR};
+  \node[pin@dot] at (m4.north) {};}
+
+  \begin{scope}[on background layer]
+    \node[draw=cork, dashed, line width=0.8pt, rounded corners=3pt,
+          fit=(m1)(m2), inner sep=6pt] {};
+    \only<3->{\node[draw=pinred, dashed, line width=0.8pt, rounded corners=3pt,
+          fit=(m3)(m4), inner sep=6pt] {};}
+  \end{scope}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+%---------------- 3.2 tool evolution timeline ----------------------
+\begin{frame}{Tool landscape: from cards to AI}
+\centering
+
+% --- TIMELINE OVERLAYS (1, 3, 4, 6, 7, 9, 10, 12, 13, 15) ---
+\only<1,3,4,6,7,9,10,12,13,15>{
+\vspace{0.35cm}
+\begin{tikzpicture}
+\useasboundingbox (-6.8,-3.0) rectangle (6.8,2.8);
+  \draw[line width=2pt, cork!40] (-5.8,-0.2) -- (5.8,-0.2);
+
+  % 1960s: Paper cards — unconditional on timeline (visible on all timeline overlays)
+  \draw[fill=stickyY, draw=cork, line width=0.7pt] (-4.6,-0.2) circle (5pt);
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (-4.6,0.35) {1960s};
+  \node[toolcard, fill=stickyY!25] at (-4.6,1.65)
+    {\textbf{\scriptsize Paper cards}\\[3pt] Kawakita's KJ Method;
+     hand-written cards sorted on a table};
+  \node[toolcard, fill=stickyY!25] at (-4.6,-2.05)
+    {\tiny\bfseries Strengths:\\[2pt] \tiny Tactile, no learning curve};
+
+  % 1990s: Sticky notes — from overlay 4 onward
+  \only<4,6,7,9,10,12,13,15>{
+  \draw[fill=stickyP, draw=cork, line width=0.7pt] (-2.3,-0.2) circle (5pt);
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (-2.3,0.35) {1990s};
+  \node[toolcard, fill=stickyP!25] at (-2.3,1.65)
+    {\textbf{\scriptsize Sticky notes}\\[3pt] Post-it\textsuperscript{\textregistered}
+     notes on whiteboards become the standard};
+  \node[toolcard, fill=stickyP!25] at (-2.3,-2.05)
+    {\tiny\bfseries Strengths:\\[2pt] \tiny Colourful, movable, social};}
+
+  % 2012+: Miro / MURAL — from overlay 7 onward
+  \only<7,9,10,12,13,15>{
+  \draw[fill=stickyB, draw=cork, line width=0.7pt] (0,-0.2) circle (5pt);
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (0,0.35) {2012+};
+  \node[toolcard, fill=stickyB!25] at (0,1.65)
+    {\textbf{\scriptsize Miro / MURAL}\\[3pt] Cloud whiteboards; remote teams
+     can cluster together in real time};
+  \node[toolcard, fill=stickyB!25] at (0,-2.05)
+    {\tiny\bfseries Strengths:\\[2pt] \tiny Remote, scalable, archivable};}
+
+  % 2021+: FigJam & co. — from overlay 10 onward
+  \only<10,12,13,15>{
+  \draw[fill=stickyG, draw=cork, line width=0.7pt] (2.3,-0.2) circle (5pt);
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (2.3,0.35) {2021+};
+  \node[toolcard, fill=stickyG!25] at (2.3,1.65)
+    {\textbf{\scriptsize FigJam \& co.}\\[3pt] Integrated into design suites;
+     templates, voting and timers};
+  \node[toolcard, fill=stickyG!25] at (2.3,-2.05)
+    {\tiny\bfseries Strengths:\\[2pt] \tiny Design-integrated, fast};}
+
+  % 2025+: AI-assisted — from overlay 13 onward
+  \only<13,15>{
+  \draw[fill=stickyO, draw=cork, line width=0.7pt] (4.6,-0.2) circle (5pt);
+  \node[font=\tiny\bfseries\dispfont, text=cork] at (4.6,0.35) {2025+};
+  \node[toolcard, fill=stickyO!25] at (4.6,1.65)
+    {\textbf{\scriptsize AI-assisted}\\[3pt] LLMs propose initial clusters;
+     humans validate and refine};
+  \node[toolcard, fill=stickyO!25] at (4.6,-2.05)
+    {\tiny\bfseries Strengths:\\[2pt] \tiny Speed, pattern detection};}
+\end{tikzpicture}
+}
+
+% --- IMAGE CUTAWAY OVERLAYS (2, 5, 8, 11, 14) ---
+
+% Cutaway after 1960s: KJ Method / Paper cards (2 image slots)
+\only<2>{
+  \vspace{0.15cm}
+  \begin{minipage}[c][5.0cm][c]{0.95\textwidth}
+    \centering
+    \begin{minipage}[c]{0.48\textwidth}
+      \centering
+      \IfFileExists{img_1960s_cards_1.png}{%
+        \includegraphics[width=\textwidth,height=4.1cm,keepaspectratio]{img_1960s_cards_1.png}%
+      }{%
+        \IfFileExists{img_1960s_cards.png}{%
+          \includegraphics[width=\textwidth,height=4.1cm,keepaspectratio]{img_1960s_cards.png}%
+        }{%
+          \begin{tcolorbox}[colback=stickyY!20,colframe=cork,width=\textwidth,
+                            height=4.1cm,valign=center,halign=center]
+            \dispfont\textbf{KJ Method (View 1)}\\[4pt]
+            \scriptsize (Place \texttt{img\_1960s\_cards\_1.png} or \texttt{img\_1960s\_cards.png})
+          \end{tcolorbox}%
+        }%
+      }
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.48\textwidth}
+      \centering
+      \IfFileExists{img_1960s_cards_2.png}{%
+        \includegraphics[width=\textwidth,height=4.1cm,keepaspectratio]{img_1960s_cards_2.png}%
+      }{%
+        \begin{tcolorbox}[colback=stickyY!20,colframe=cork,width=\textwidth,
+                          height=4.1cm,valign=center,halign=center]
+          \dispfont\textbf{KJ Method (View 2)}\\[4pt]
+          \scriptsize (Place \texttt{img\_1960s\_cards\_2.png} in project folder)
+        \end{tcolorbox}%
+      }
+    \end{minipage}\par\vspace{5pt}
+    \figcap{Kawakita's original KJ method --- hand-written paper cards sorted on a table}
+  \end{minipage}
+}
+
+% Cutaway after 1990s: Physical sticky notes
+\only<5>{
+  \vspace{0.15cm}
+  \begin{minipage}[c][5.0cm][c]{0.85\textwidth}
+    \centering
+    \IfFileExists{img_1990s_stickynotes.png}{%
+      \includegraphics[width=\textwidth,height=4.2cm,keepaspectratio]{img_1990s_stickynotes.png}%
+    }{%
+      \begin{tcolorbox}[colback=stickyP!20,colframe=cork,width=\textwidth,
+                        height=4.2cm,valign=center,halign=center]
+        \dispfont\textbf{Physical Sticky Notes on a Whiteboard Wall}\\[4pt]
+        \scriptsize (Place \texttt{img\_1990s\_stickynotes.png} in project folder)
+      \end{tcolorbox}%
+    }\par\vspace{5pt}
+    \figcap{Post-it\textsuperscript{\textregistered} sticky notes clustered on a physical wall}
+  \end{minipage}
+}
+
+% Cutaway after 2012+: Miro / MURAL
+\only<8>{
+  \vspace{0.15cm}
+  \begin{minipage}[c][5.0cm][c]{0.85\textwidth}
+    \centering
+    \IfFileExists{img_2012_miro.png}{%
+      \includegraphics[width=\textwidth,height=4.2cm,keepaspectratio]{img_2012_miro.png}%
+    }{%
+      \begin{tcolorbox}[colback=stickyB!20,colframe=cork,width=\textwidth,
+                        height=4.2cm,valign=center,halign=center]
+        \dispfont\textbf{Cloud Canvas --- Miro / MURAL}\\[4pt]
+        \scriptsize (Place \texttt{img\_2012\_miro.png} in project folder)
+      \end{tcolorbox}%
+    }\par\vspace{5pt}
+    \figcap{Digital collaborative canvas with real-time multi-user clustering}
+  \end{minipage}
+}
+
+% Cutaway after 2021+: FigJam & co. (2 image slots)
+\only<11>{
+  \vspace{0.15cm}
+  \begin{minipage}[c][5.0cm][c]{0.95\textwidth}
+    \centering
+    \begin{minipage}[c]{0.48\textwidth}
+      \centering
+      \IfFileExists{img_2021_figjam_1.png}{%
+        \includegraphics[width=\textwidth,height=4.1cm,keepaspectratio]{img_2021_figjam_1.png}%
+      }{%
+        \IfFileExists{img_2021_figjam.png}{%
+          \includegraphics[width=\textwidth,height=4.1cm,keepaspectratio]{img_2021_figjam.png}%
+        }{%
+          \begin{tcolorbox}[colback=stickyG!20,colframe=cork,width=\textwidth,
+                            height=4.1cm,valign=center,halign=center]
+            \dispfont\textbf{FigJam (View 1)}\\[4pt]
+            \scriptsize (Place \texttt{img\_2021\_figjam\_1.png} or \texttt{img\_2021\_figjam.png})
+          \end{tcolorbox}%
+        }%
+      }
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.48\textwidth}
+      \centering
+      \IfFileExists{img_2021_figjam_2.png}{%
+        \includegraphics[width=\textwidth,height=4.1cm,keepaspectratio]{img_2021_figjam_2.png}%
+      }{%
+        \begin{tcolorbox}[colback=stickyG!20,colframe=cork,width=\textwidth,
+                          height=4.1cm,valign=center,halign=center]
+          \dispfont\textbf{FigJam / Plugins (View 2)}\\[4pt]
+          \scriptsize (Place \texttt{img\_2021\_figjam\_2.png} in project folder)
+        \end{tcolorbox}%
+      }
+    \end{minipage}\par\vspace{5pt}
+    \figcap{Modern browser-based whiteboard integrated into design workflows}
+  \end{minipage}
+}
+
+% Cutaway after 2025+: AI-assisted
+\only<14>{
+  \vspace{0.15cm}
+  \begin{minipage}[c][5.0cm][c]{0.85\textwidth}
+    \centering
+    \IfFileExists{img_2025_ai.png}{%
+      \includegraphics[width=\textwidth,height=4.2cm,keepaspectratio]{img_2025_ai.png}%
+    }{%
+      \begin{tcolorbox}[colback=stickyO!20,colframe=cork,width=\textwidth,
+                        height=4.2cm,valign=center,halign=center]
+        \dispfont\textbf{AI-Assisted Clustering \& Synthesis}\\[4pt]
+        \scriptsize (Place \texttt{img\_2025\_ai.png} in project folder)
+      \end{tcolorbox}%
+    }\par\vspace{5pt}
+    \figcap{AI-assisted affinity diagramming --- automated clustering and synthesis}
+  \end{minipage}
+}
+
+\end{frame}
+
+%---------------- 3.3 tool landscape today -------------------------
+\begin{frame}{The tool landscape today}
+\vspace{0.3cm}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{p{1.9cm} p{2.9cm} p{3.0cm} p{3.0cm}}
+\rowcolor{ink}
+{\color{white}\dispfont\scriptsize\bfseries Setting} &
+{\color{white}\dispfont\scriptsize\bfseries Typical medium} &
+{\color{white}\dispfont\scriptsize\bfseries Strength} &
+{\color{white}\dispfont\scriptsize\bfseries Main limitation}\\
+\rowcolor{stickyY!30}
+\dispfont\tiny\bfseries Physical &
+\datafont\tiny Sticky notes on a wall or whiteboard &
+\datafont\tiny Fast, tangible, everyone works in parallel &
+\datafont\tiny Cannot be archived, searched or joined remotely\\
+\rowcolor{softgrey!60}
+\dispfont\tiny\bfseries Digital &
+\datafont\tiny Shared online canvases &
+\datafont\tiny Unlimited space; the board is the record &
+\datafont\tiny Screen-bound overview; often one active editor\\
+\rowcolor{stickyB!25}
+\dispfont\tiny\bfseries Hybrid &
+\datafont\tiny Paper notes photographed and digitised &
+\datafont\tiny Keeps the tangible session, adds a durable record &
+\datafont\tiny Transfer between the two is still manual work\\
+\rowcolor{stickyG!30}
+\dispfont\tiny\bfseries AI-assisted &
+\datafont\tiny Digital canvas with model suggestions &
+\datafont\tiny Handles first-pass grouping at large scale &
+\datafont\tiny Risks flattening the outliers that matter most\\
+\end{tabular}
+
+\vspace{0.5cm}
+\onslide<2->{%
+\begin{tcolorbox}[colback=stickyO!20, colframe=stickyO!85!black,
+                  boxrule=0.9pt, arc=1pt, left=7pt, right=7pt,
+                  top=3pt, bottom=3pt, width=0.93\textwidth]
+\scriptsize
+\hi{The open problem:} no setting yet gives a team the speed of paper
+\emph{and} a searchable record. That gap is what current HCI research is
+trying to close.
+\end{tcolorbox}}
+\end{frame}
+
+%---------------- 3.4 measuring agreement --------------------------
+\begin{frame}{How do you know two people clustered the same way?}
+\vspace{0.1cm}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\footnotesize\justifying
+When two researchers --- or a human and an AI clustering assistant ---
+group the same notes independently, \hi{overlap} is measured with the
+\hi{Jaccard similarity} of their two clusters $A$ and $B$:
+\[
+J(A,B) \;=\; \frac{|A \cap B|}{|A \cup B|} \;\in\; [0,1].
+\]
+\onslide<2->{%
+\vspace{4pt}
+$J=1$ means the two groupings agree completely; $J=0$ means they share
+no notes at all. Studies of affinity sessions typically report values
+around $0.4$--$0.6$ for independently-sorted clusters --- real, but
+far from perfect agreement.}
+\end{column}
+
+\begin{column}{0.44\textwidth}
+\vspace{0.25cm}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-3.1,-2.4) rectangle (3.1,2.4);
+  \fill[stickyY, fill opacity=0.4] (-0.9,0) circle (1.5);
+  \fill[stickyB, fill opacity=0.4] (0.9,0) circle (1.5);
+  \draw[stickyY!75!black, thick] (-0.9,0) circle (1.5);
+  \draw[stickyB!75!black, thick] (0.9,0) circle (1.5);
+  \node[font=\scriptsize\bfseries\dispfont, text=stickyY!70!black,
+        align=center, anchor=south] at (-2.19,1.53) {Person A's\\ cluster};
+  \node[font=\scriptsize\bfseries\dispfont, text=stickyB!70!black,
+        align=center, anchor=south] at (2.19,1.53) {Person B's\\ cluster};
+  \node[font=\scriptsize\bfseries\dispfont, text=pinred] at (0,0)
+    {$A \cap B$};
+  \node[font=\tiny\dispfont, text=cork] at (0,-2.0)
+    {$J(A,B) = \dfrac{|A\cap B|}{|A\cup B|}$};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+
+\vspace{0.1cm}
+\onslide<3->{\keyline{This is exactly how AI-assisted clustering tools
+are validated against human judgment.}}
+\end{frame}
+
+%---------------- 3.5 future -------------------------------------
+\begin{frame}{Where affinity diagramming is heading}
+\vspace{0.15cm}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=6.0cm, height=4.5cm,
+  ybar, bar width=9pt,
+  ymin=0, ymax=45,
+  ylabel={\tiny share of session time (\%)},
+  symbolic x coords={Writing,Sorting,Labelling,Write-up},
+  xtick=data,
+  xticklabel style={font=\tiny\dispfont, rotate=20, anchor=east},
+  yticklabel style={font=\tiny\dispfont},
+  ylabel style={font=\tiny\dispfont},
+  axis line style={cork}, tick style={cork},
+  ymajorgrids, grid style={cork!20},
+  legend style={font=\tiny\dispfont, at={(0.5,1.22)}, anchor=north,
+                legend columns=2, draw=cork!40},
+  ]
+  \addplot[fill=stickyP, draw=cork] coordinates
+    {(Writing,35) (Sorting,30) (Labelling,15) (Write-up,20)};
+  \addplot[fill=stickyB, draw=cork] coordinates
+    {(Writing,12) (Sorting,28) (Labelling,20) (Write-up,8)};
+  \legend{Manual, AI-assisted}
+\end{axis}
+\end{tikzpicture}\\[2pt]
+\figcap{Illustrative: automation mainly removes transcription and
+write-up effort --- not interpretation.}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\vspace{0.35cm}
+\centering
+\begin{tikzpicture}
+\useasboundingbox (-3.2,-2.5) rectangle (3.2,2.9);
+\node[sticky, fill=stickyY, rotate=-3, text width=5.1cm,
+      minimum height=0.9cm, font=\scriptsize\dispfont, align=left] (f1) at (0,2.0)
+      {\textbf{Infinite canvases}\\ Digital whiteboards remove the
+       wall-space ceiling.};
+\node[pin@dot] at (f1.north) {};
+
+\only<2->{
+\node[sticky, fill=stickyB, rotate=2, text width=5.1cm,
+      minimum height=0.9cm, font=\scriptsize\dispfont, align=left] (f2) at (0,0.2)
+      {\textbf{AI-assisted clustering}\\ Models suggest groupings from
+       hundreds of notes in seconds.};
+\node[pin@dot] at (f2.north) {};}
+
+\only<3->{
+\node[sticky, fill=stickyG, rotate=-2, text width=5.1cm,
+      minimum height=0.9cm, font=\scriptsize\dispfont, align=left] (f3) at (0,-1.6)
+      {\textbf{Hybrid sessions}\\ Remote and co-located teammates cluster
+       on one shared board.};
+\node[pin@dot] at (f3.north) {};}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+
+\vspace{0.1cm}
+\onslide<4->{\keyline{The medium keeps changing. The idea does not ---
+let structure emerge from the data, together.}}
+\onslide<4->{%
+\begin{tikzpicture}[remember picture, overlay]
+  \begin{scope}[shift={($(current page.north east)+(-1.5,-1.15)$)}, scale=0.4]
+    \mascotbody{stickyB}{-2}{0}{\draw[ink, line width=0.9pt] (0.55,0.55) to[out=-10,in=190] (1.05,0.6);}
+    \node[draw=ink, fill=white, rounded corners=3pt, line width=0.9pt,
+          font=\scriptsize\dispfont, align=center, inner sep=4pt, anchor=east]
+          (mascotbubble3) at (-0.25,1.05) {What's next?};
+    \draw[ink, line width=0.9pt] (mascotbubble3.east) -- ++(0.3,-0.1);
+  \end{scope}
+\end{tikzpicture}%
+}
+\end{frame}
+
+
+%---------------- references -------------------------------------
+\renewcommand{\partlabel}{References}
+\begin{frame}{References}
+\vspace{0.3cm}
+\scriptsize
+\begin{enumerate}\itemsep7pt
+  \item Jokela, T., \& Lucero, A. (2015). \emph{Using Affinity Diagrams to
+        Evaluate Interactive Prototypes.} Human--Computer Interaction ---
+        INTERACT 2015, Springer.
+  \item Judge, T.~K., Pyla, P.~S., McCrickard, D.~S., Harrison, S., \&
+        Hartson, H.~R. (2008). \emph{Studying Group Decision Making in
+        Affinity Diagramming.} Technical Report TR-08-16, Computer Science,
+        Virginia Tech.
+  \item Harboe, G., \& Huang, E.~M. (2015). \emph{Real-World Affinity
+        Diagramming Practices: Bridging the Paper--Digital Gap.}
+        Proceedings of CHI 2015, ACM.
+  \item Kawakita, J. (1991). \emph{The Original KJ Method.}
+        Kawakita Research Institute, Tokyo.
+  \item Beyer, H., \& Holtzblatt, K. (1998). \emph{Contextual Design:
+        Defining Customer-Centered Systems.} Morgan Kaufmann.
+\end{enumerate}
+\end{frame}
+
+%---------------- thank you --------------------------------------
+\renewcommand{\partlabel}{}
+{\setbeamercolor{background canvas}{bg=cork}
+\begin{frame}[plain]
+\centering
+\vfill
+\begin{tikzpicture}
+  \node[blank, fill=stickyY, rotate=-6, minimum width=3.0cm,
+        minimum height=2.1cm, font=\Large\bfseries\dispfont, text=ink] (ty) at (0,0)
+        {Thank you};
+  \node[pin@dot, minimum size=6pt] at (ty.north) {};
+  \node[blank, fill=stickyP, rotate=9,   minimum width=1.5cm, minimum height=1.1cm] at (-3.3,0.7) {};
+  \node[blank, fill=stickyB, rotate=-7,  minimum width=1.5cm, minimum height=1.1cm] at (3.3,0.5) {};
+  \node[blank, fill=stickyG, rotate=4,   minimum width=1.5cm, minimum height=1.1cm] at (-2.8,-1.5) {};
+  \node[blank, fill=stickyO, rotate=-10, minimum width=1.5cm, minimum height=1.1cm] at (2.9,-1.6) {};
+\end{tikzpicture}\\[16pt]
+{\color{paper}\footnotesize Built entirely in \LaTeX{} with Beamer, TikZ,
+pgfplots and tcolorbox.}
+\vfill
+\end{frame}}
+
+\end{document}
